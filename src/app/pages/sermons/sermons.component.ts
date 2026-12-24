@@ -1,15 +1,17 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { NgOptimizedImage } from '@angular/common';
 import { ButtonModule } from 'primeng/button';
-import { TagModule } from 'primeng/tag';
 import { LanguageService } from '../../core/language.service';
 import { LocalizePipe } from '../../core/localize.pipe';
 import { Localized } from '../../core/i18n.types';
+import { InnerHeroComponent } from '../../shared/inner-hero.component';
+import { VisitCtaComponent } from '../../shared/visit-cta.component';
+import { TEACHING } from '../../shared/church-assets';
 import { SERMONS } from './sermons.data';
 
 @Component({
   selector: 'app-sermons',
-  imports: [NgOptimizedImage, ButtonModule, TagModule, LocalizePipe],
+  imports: [NgOptimizedImage, ButtonModule, LocalizePipe, InnerHeroComponent, VisitCtaComponent],
   templateUrl: './sermons.component.html',
   styleUrl: './sermons.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -18,6 +20,7 @@ export class SermonsComponent {
   private readonly languageService = inject(LanguageService);
   readonly lang = this.languageService.lang;
 
+  readonly heroImage = TEACHING[4];
   readonly latest = SERMONS[0];
   readonly rest = SERMONS.slice(1);
 

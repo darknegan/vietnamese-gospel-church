@@ -5,6 +5,9 @@ import { TagModule } from 'primeng/tag';
 import { LanguageService } from '../../core/language.service';
 import { LocalizePipe } from '../../core/localize.pipe';
 import { Localized } from '../../core/i18n.types';
+import { InnerHeroComponent } from '../../shared/inner-hero.component';
+import { VisitCtaComponent } from '../../shared/visit-cta.component';
+import { SINGING } from '../../shared/church-assets';
 import {
   CATEGORY_FILTERS,
   EVENT_GROUPS,
@@ -15,7 +18,7 @@ import {
 
 @Component({
   selector: 'app-events',
-  imports: [NgOptimizedImage, ButtonModule, TagModule, LocalizePipe],
+  imports: [NgOptimizedImage, ButtonModule, TagModule, LocalizePipe, InnerHeroComponent, VisitCtaComponent],
   templateUrl: './events.component.html',
   styleUrl: './events.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -24,6 +27,7 @@ export class EventsComponent {
   private readonly languageService = inject(LanguageService);
   readonly lang = this.languageService.lang;
 
+  readonly heroImage = SINGING[0];
   readonly featured = FEATURED_EVENT;
   readonly hasFeatured = FEATURED_EVENT !== null;
   readonly filters = CATEGORY_FILTERS;

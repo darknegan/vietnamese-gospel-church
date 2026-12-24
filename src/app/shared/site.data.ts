@@ -8,13 +8,14 @@ import { Localized } from '../core/i18n.types';
 export const SITE = {
   name: 'Vietnamese Gospel Church',
   nameVi: 'Hội Thánh Phúc Âm',
-  email: 'hello@vietnamesegospel.church',
-  phone: '(714) 555-0142',
+  /** Placeholders — not shown on the public site until verified. */
+  email: '',
+  phone: '',
   address: {
-    line1: '626 W Olive St',
+    line1: '',
     line2: 'Rogers, AR 72756',
   },
-  mapUrl: 'https://www.google.com/maps/search/?api=1&query=626+W+Olive+St,+Rogers,+AR+72756',
+  mapUrl: 'https://www.google.com/maps/search/?api=1&query=Rogers,+AR+72756',
   givingUrl: 'https://give.tithe.ly/?formId=5eeccc56-ceac-4c2b-82e5-afb9ce2eefa7',
   social: {
     facebook: 'https://facebook.com',

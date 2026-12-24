@@ -1,22 +1,20 @@
-<section class="page-head">
-  <div class="vgc-container">
-    <span class="vgc-eyebrow">{{ t.eyebrow | localize: lang() }}</span>
-    <h1>{{ t.title | localize: lang() }}</h1>
-    <p class="page-head__lead">{{ t.lead | localize: lang() }}</p>
-  </div>
-</section>
+<app-inner-hero
+  [image]="heroImage"
+  [eyebrow]="t.eyebrow"
+  [title]="t.title"
+  [lead]="t.lead"
+/>
 
-<section class="vgc-section">
+<section class="vgc-section vgc-band--dark">
   <div class="vgc-container give">
-    <div class="give__card">
-      <span class="give__label">{{ t.cardLabel | localize: lang() }}</span>
+    <div class="give__panel vgc-card vgc-card--highlight">
+      <span class="vgc-meta">{{ t.cardLabel | localize: lang() }}</span>
       <h2 class="give__title">{{ t.cardTitle | localize: lang() }}</h2>
       <p class="give__body">{{ t.cardBody | localize: lang() }}</p>
       <a
         pButton
-        rounded
         size="large"
-        icon="pi pi-heart-fill"
+        icon="pi pi-external-link"
         [href]="site.givingUrl"
         target="_blank"
         rel="noopener"
@@ -32,12 +30,12 @@
   </div>
 </section>
 
-<section class="vgc-section give-ways">
+<section class="vgc-section vgc-band--raised give-ways">
   <div class="vgc-container">
     <h2 class="section-title give-ways__title">{{ t.waysTitle | localize: lang() }}</h2>
     <div class="give-ways__grid">
       @for (way of ways; track way.title.en) {
-        <article class="way">
+        <article class="way vgc-card">
           <span class="way__icon" aria-hidden="true"><i [class]="way.icon"></i></span>
           <h3 class="way__title">{{ way.title | localize: lang() }}</h3>
           <p class="way__body">{{ way.body | localize: lang() }}</p>

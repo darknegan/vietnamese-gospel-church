@@ -4,45 +4,30 @@
 
 .give {
   display: grid;
-  grid-template-columns: 1.2fr 0.8fr;
-  gap: 1.75rem;
-  align-items: stretch;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 2rem;
+  align-items: start;
 }
 
-.give__card {
-  background: var(--vgc-surface);
-  border: 1px solid var(--vgc-border);
-  border-radius: var(--vgc-radius);
-  padding: clamp(1.75rem, 4vw, 3rem);
-  box-shadow: var(--vgc-shadow-sm);
-}
-
-.give__label {
-  display: inline-block;
-  background: color-mix(in srgb, var(--vgc-crimson) 12%, transparent);
-  color: var(--vgc-crimson);
-  font-size: 0.72rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  font-weight: 600;
-  padding: 0.4rem 0.85rem;
-  border-radius: 999px;
+.give__panel {
+  padding: 1.75rem;
 }
 
 .give__title {
-  font-size: clamp(1.5rem, 3vw, 2.1rem);
-  margin-block: 1rem;
+  font-size: clamp(1.35rem, 3vw, 1.65rem);
+  margin-block: 0.65rem 0.75rem;
 }
 
 .give__body {
-  color: var(--vgc-muted);
-  margin-bottom: 1.75rem;
+  color: var(--vgc-text-muted);
+  line-height: 1.65;
+  margin-bottom: 1.25rem;
 }
 
 .give__note {
-  color: var(--vgc-muted);
-  font-size: 0.85rem;
   margin-top: 1rem;
+  color: var(--vgc-text-muted);
+  font-size: 0.88rem;
 
   i {
     margin-right: 0.35rem;
@@ -50,76 +35,76 @@
 }
 
 .give__verse {
-  background: var(--vgc-ink);
-  color: var(--vgc-on-dark);
-  border-radius: var(--vgc-radius);
-  padding: clamp(1.75rem, 4vw, 2.75rem);
   margin: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-
-  blockquote {
-    font-family: var(--vgc-font-display);
-    font-size: 1.4rem;
-    line-height: 1.4;
-    margin: 0 0 1rem;
-  }
-
-  figcaption {
-    color: var(--vgc-gold);
-    font-weight: 500;
-  }
+  padding: 1.5rem 0;
+  border-block: 1px solid var(--vgc-border);
+  text-align: center;
 }
 
-.give-ways {
-  background: var(--vgc-surface);
+.give__verse blockquote {
+  font-family: var(--vgc-font-quote);
+  font-style: italic;
+  font-size: clamp(1.1rem, 2.5vw, 1.35rem);
+  line-height: 1.5;
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--vgc-on-dark);
+  margin-bottom: 1rem;
+}
+
+.give__verse figcaption {
+  color: var(--vgc-gold);
+  font-weight: 600;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .give-ways__title {
-  text-align: center;
-  margin-bottom: 2.5rem;
+  margin-bottom: 1.5rem;
 }
 
 .give-ways__grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 1.5rem;
+  gap: 1rem;
 }
 
 .way {
-  background: var(--vgc-ivory);
-  border-radius: var(--vgc-radius);
-  padding: 2rem 1.85rem;
-  text-align: center;
+  padding: 1.35rem;
 }
 
 .way__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 54px;
-  height: 54px;
-  border-radius: 14px;
-  background: var(--vgc-crimson);
-  color: #fff;
-  font-size: 1.25rem;
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--vgc-border);
+  border-radius: var(--vgc-radius);
+  color: var(--vgc-gold);
+  font-size: 1.2rem;
   margin-bottom: 1rem;
 }
 
 .way__title {
-  font-family: var(--vgc-font-display);
-  font-size: 1.25rem;
+  font-size: 1.05rem;
   margin-bottom: 0.5rem;
 }
 
 .way__body {
-  color: var(--vgc-muted);
-  font-size: 0.95rem;
+  color: var(--vgc-text-muted);
+  font-size: 0.92rem;
+  line-height: 1.6;
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 400;
 }
 
-@media (max-width: 860px) {
-  .give,
+@media (max-width: 900px) {
+  .give {
+    grid-template-columns: 1fr;
+  }
+
   .give-ways__grid {
     grid-template-columns: 1fr;
   }

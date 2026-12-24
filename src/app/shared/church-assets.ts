@@ -8,6 +8,7 @@ function asset(path: string): string {
 }
 
 export const LOGO = asset('logo/vietnamese gospel logo.jpg');
+export const LOGO_LIGHT = asset('logo/vgc-logo-light.png');
 
 export const SINGING = [
   asset('singing/1000013307.jpg'),
@@ -90,4 +91,5 @@ export const GALLERY = [
   FOOD[2],
 ];
 
-export const HERO_WORSHIP = PEOPLE[1];
+/** Worship-stage hero (home, ministries worship card). */
+export const HERO_WORSHIP = SINGING[3];

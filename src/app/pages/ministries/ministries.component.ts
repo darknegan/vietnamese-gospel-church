@@ -5,11 +5,13 @@ import { ButtonModule } from 'primeng/button';
 import { LanguageService } from '../../core/language.service';
 import { LocalizePipe } from '../../core/localize.pipe';
 import { Localized } from '../../core/i18n.types';
+import { InnerHeroComponent } from '../../shared/inner-hero.component';
+import { PEOPLE } from '../../shared/church-assets';
 import { MINISTRIES } from './ministries.data';
 
 @Component({
   selector: 'app-ministries',
-  imports: [NgOptimizedImage, RouterLink, ButtonModule, LocalizePipe],
+  imports: [NgOptimizedImage, RouterLink, ButtonModule, LocalizePipe, InnerHeroComponent],
   templateUrl: './ministries.component.html',
   styleUrl: './ministries.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -18,6 +20,7 @@ export class MinistriesComponent {
   private readonly languageService = inject(LanguageService);
   readonly lang = this.languageService.lang;
   readonly ministries = MINISTRIES;
+  readonly heroImage = PEOPLE[0];
 
   readonly t = {
     eyebrow: { en: 'Ministries', vi: 'Mục vụ' } as Localized,
