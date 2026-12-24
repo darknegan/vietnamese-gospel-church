@@ -2,8 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LanguageService } from '../core/language.service';
 import { LocalizePipe } from '../core/localize.pipe';
-import { Localized } from '../core/i18n.types';
-import { Lang } from '../core/i18n.types';
+import { Lang, Localized } from '../core/i18n.types';
 import { LOGO_LIGHT } from '../shared/church-assets';
 import { SITE } from '../shared/site.data';
 
