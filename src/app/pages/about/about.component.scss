@@ -124,9 +124,20 @@
     min-height: 72px;
   }
 
+  .p-accordioncontent,
+  .p-accordioncontent-content {
+    background: transparent !important;
+    border: 0;
+    box-shadow: none;
+  }
+
   .p-accordioncontent-content {
     color: var(--vgc-text-muted);
     padding-block: 1rem 1.25rem;
+  }
+
+  .p-accordionpanel {
+    background: transparent;
   }
 }
 

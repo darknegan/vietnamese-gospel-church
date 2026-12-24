@@ -20,7 +20,7 @@ export class MinistriesComponent {
   private readonly languageService = inject(LanguageService);
   readonly lang = this.languageService.lang;
   readonly ministries = MINISTRIES;
-  readonly heroImage = PEOPLE[0];
+  readonly heroImage = PEOPLE[9];
 
   readonly t = {
     eyebrow: { en: 'Ministries', vi: 'Mục vụ' } as Localized,

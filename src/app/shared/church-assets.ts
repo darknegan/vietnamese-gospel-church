@@ -17,7 +17,11 @@ export const SINGING = [
   asset('singing/1000015299.jpg'),
   asset('singing/1000015318.jpg'),
   asset('singing/1000015322.jpg'),
+  asset('singing/1000014645.jpg'),
 ];
+
+/** Worship-stage photo (home hero, ministries Worship & Music card). */
+export const WORSHIP_STAGE = SINGING[6];
 
 export const PEOPLE = [
   asset('people/1000015303.jpg'),
@@ -91,5 +95,4 @@ export const GALLERY = [
   FOOD[2],
 ];
 
-/** Worship-stage hero (home, ministries worship card). */
-export const HERO_WORSHIP = SINGING[3];
+export const HERO_WORSHIP = WORSHIP_STAGE;

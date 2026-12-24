@@ -30,7 +30,7 @@ export class HomeComponent {
     modifier: string;
     objectPosition?: string;
   }[] = [
-    { image: KIDS[0], name: { en: 'Kids & Families', vi: 'Thiếu Nhi & Gia Đình' }, vi: { en: 'Thiếu nhi', vi: 'Thiếu nhi' }, modifier: 'tall' },
+    { image: KIDS[1], name: { en: 'Kids & Families', vi: 'Thiếu Nhi & Gia Đình' }, vi: { en: 'Thiếu nhi', vi: 'Thiếu nhi' }, modifier: 'tall' },
     { image: TEACHING[0], name: { en: 'Bible Teaching', vi: 'Học Kinh Thánh' }, vi: { en: 'Học Kinh Thánh', vi: 'Lời Chúa' }, modifier: 'small' },
     { image: PEOPLE[0], name: { en: 'Fellowship', vi: 'Thông Công' }, vi: { en: 'Thông công', vi: 'Cộng đồng' }, modifier: 'small' },
     {
