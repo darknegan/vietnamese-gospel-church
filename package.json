@@ -9,7 +9,9 @@
     "test": "ng test",
     "preview:worker": "npm run build && node --use-system-ca ./node_modules/wrangler/bin/wrangler.js dev",
     "deploy": "npm run build && node --use-system-ca ./node_modules/wrangler/bin/wrangler.js deploy",
-    "wrangler:login": "node --use-system-ca ./node_modules/wrangler/bin/wrangler.js login"
+    "wrangler:login": "node --use-system-ca ./node_modules/wrangler/bin/wrangler.js login",
+    "verify:e2e": "playwright test",
+    "verify:production": "npm run build && npx --yes serve -s dist/vietnamese-gospel-church/browser -l 4321"
   },
   "private": true,
   "packageManager": "npm@11.8.0",
@@ -31,6 +33,7 @@
     "@angular/build": "^21.2.5",
     "@angular/cli": "^21.2.5",
     "@angular/compiler-cli": "^21.2.0",
+    "@playwright/test": "^1.55.0",
     "jsdom": "^28.0.0",
     "prettier": "^3.8.1",
     "typescript": "~5.9.2",

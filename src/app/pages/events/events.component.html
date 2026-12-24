@@ -63,7 +63,7 @@
                 </span>
               </div>
               <div class="ev__body">
-                <p-tag [value]="ev.category" styleClass="ev__tag" />
+                <p-tag [value]="categoryLabel(ev.category)" styleClass="ev__tag" />
                 <h3 class="ev__title">{{ ev.title | localize: lang() }}</h3>
                 <p class="ev__meta">
                   <i class="pi pi-clock"></i> {{ ev.time }} · {{ ev.location | localize: lang() }}

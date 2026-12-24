@@ -1,4 +1,4 @@
-import { Localized } from '../../core/i18n.types';
+import { Lang, Localized, pick } from '../../core/i18n.types';
 import { getNextSunday } from '../../core/next-sunday';
 import { SINGING } from '../../shared/church-assets';
 
@@ -27,12 +27,23 @@ export interface CategoryFilter {
   readonly label: Localized;
 }
 
+export const EVENT_CATEGORY_LABELS: Record<EventCategory, Localized> = {
+  Worship: { en: 'Worship', vi: 'Thờ phượng' },
+  Prayer: { en: 'Prayer', vi: 'Cầu nguyện' },
+  Family: { en: 'Family', vi: 'Gia đình' },
+  Community: { en: 'Community', vi: 'Cộng đồng' },
+  Youth: { en: 'Youth', vi: 'Thanh niên' },
+};
+
+const CATEGORY_FILTER_IDS: readonly EventCategory[] = ['Worship', 'Family', 'Community', 'Youth'];
+
+export function eventCategoryLabel(category: EventCategory, lang: Lang): string {
+  return pick(EVENT_CATEGORY_LABELS[category], lang);
+}
+
 export const CATEGORY_FILTERS: readonly CategoryFilter[] = [
   { id: 'all', label: { en: 'All events', vi: 'Tất cả' } },
-  { id: 'Worship', label: { en: 'Worship', vi: 'Thờ phượng' } },
-  { id: 'Family', label: { en: 'Family', vi: 'Gia đình' } },
-  { id: 'Community', label: { en: 'Community', vi: 'Cộng đồng' } },
-  { id: 'Youth', label: { en: 'Youth', vi: 'Thanh niên' } },
+  ...CATEGORY_FILTER_IDS.map((id) => ({ id, label: EVENT_CATEGORY_LABELS[id] })),
 ];
 
 const nextSunday = getNextSunday();

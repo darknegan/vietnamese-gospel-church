@@ -10,6 +10,7 @@ import {
   EVENT_GROUPS,
   EventCategory,
   FEATURED_EVENT,
+  eventCategoryLabel,
 } from './events.data';
 
 @Component({
@@ -52,5 +53,9 @@ export class EventsComponent {
 
   setFilter(id: 'all' | EventCategory): void {
     this.activeFilter.set(id);
+  }
+
+  categoryLabel(category: EventCategory): string {
+    return eventCategoryLabel(category, this.lang());
   }
 }

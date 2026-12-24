@@ -78,7 +78,7 @@ img {
 
 /* Skip link for accessibility */
 .vgc-skip-link {
-  position: absolute;
+  position: fixed;
   left: -999px;
   top: 0;
   z-index: 200;

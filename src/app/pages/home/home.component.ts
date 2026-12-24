@@ -9,7 +9,7 @@ import { HERO_WORSHIP, KIDS, PEOPLE, TEACHING, TET } from '../../shared/church-a
 import { SITE } from '../../shared/site.data';
 import { WHAT_TO_EXPECT } from './home.data';
 import { MINISTRIES } from '../ministries/ministries.data';
-import { EVENT_GROUPS } from '../events/events.data';
+import { EVENT_GROUPS, EventCategory, eventCategoryLabel } from '../events/events.data';
 
 @Component({
   selector: 'app-home',
@@ -46,6 +46,10 @@ export class HomeComponent {
   readonly expectItems = WHAT_TO_EXPECT;
   readonly ministries = MINISTRIES;
   readonly upcoming = EVENT_GROUPS.flatMap((g) => g.events).slice(0, 3);
+
+  categoryLabel(category: EventCategory): string {
+    return eventCategoryLabel(category, this.lang());
+  }
 
   readonly t = {
     heroEyebrow: { en: 'Welcome home', vi: 'Chào mừng về nhà' } as Localized,
