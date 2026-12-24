@@ -1,4 +1,5 @@
 import { Localized } from '../../core/i18n.types';
+import { getNextSunday } from '../../core/next-sunday';
 import { SINGING } from '../../shared/church-assets';
 
 export type EventCategory = 'Worship' | 'Prayer' | 'Family' | 'Community' | 'Youth';
@@ -29,18 +30,19 @@ export interface CategoryFilter {
 export const CATEGORY_FILTERS: readonly CategoryFilter[] = [
   { id: 'all', label: { en: 'All events', vi: 'Tất cả' } },
   { id: 'Worship', label: { en: 'Worship', vi: 'Thờ phượng' } },
-  { id: 'Prayer', label: { en: 'Prayer', vi: 'Cầu nguyện' } },
   { id: 'Family', label: { en: 'Family', vi: 'Gia đình' } },
   { id: 'Community', label: { en: 'Community', vi: 'Cộng đồng' } },
   { id: 'Youth', label: { en: 'Youth', vi: 'Thanh niên' } },
 ];
 
+const nextSunday = getNextSunday();
+
 const SUNDAY_WORSHIP: ChurchEvent = {
   id: 'sunday-worship',
   category: 'Worship',
   weekday: { en: 'Sun', vi: 'CN' },
-  date: '22',
-  month: { en: 'Jun', vi: 'Th6' },
+  date: nextSunday.date,
+  month: nextSunday.month,
   time: '3:00 PM',
   location: { en: 'Main Sanctuary', vi: 'Nhà thờ chính' },
   title: { en: 'Sunday Worship Service', vi: 'Thờ Phượng Chúa Nhật' },
