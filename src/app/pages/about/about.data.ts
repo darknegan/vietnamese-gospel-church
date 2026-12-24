@@ -21,7 +21,7 @@ export const LEADERS: readonly Leader[] = [
     image: PASTOR_DUC,
   },
   {
-    name: 'Denny Nguyễn',
+    name: 'Denney Nguyễn',
     role: { en: 'Worship & Music Lead', vi: 'Trưởng Ban Thờ Phượng' },
     bio: {
       en: 'David guides our worship team, blending Vietnamese hymns and contemporary songs each Sunday.',

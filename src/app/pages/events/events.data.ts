@@ -1,4 +1,4 @@
-import { Localized } from '../../core/i18n.types';
+import { Lang, Localized, pick } from '../../core/i18n.types';
 import { SINGING } from '../../shared/church-assets';
 
 export type EventCategory = 'Worship' | 'Prayer' | 'Family' | 'Community' | 'Youth';
@@ -26,13 +26,29 @@ export interface CategoryFilter {
   readonly label: Localized;
 }
 
-export const CATEGORY_FILTERS: readonly CategoryFilter[] = [
-  { id: 'all', label: { en: 'All events', vi: 'Tất cả' } },
+const EVENT_CATEGORY_ENTRIES: readonly { readonly id: EventCategory; readonly label: Localized }[] = [
   { id: 'Worship', label: { en: 'Worship', vi: 'Thờ phượng' } },
   { id: 'Prayer', label: { en: 'Prayer', vi: 'Cầu nguyện' } },
   { id: 'Family', label: { en: 'Family', vi: 'Gia đình' } },
   { id: 'Community', label: { en: 'Community', vi: 'Cộng đồng' } },
   { id: 'Youth', label: { en: 'Youth', vi: 'Thanh niên' } },
+] as const;
+
+export const EVENT_CATEGORY_LABELS: Record<EventCategory, Localized> = EVENT_CATEGORY_ENTRIES.reduce(
+  (acc, entry) => {
+    acc[entry.id] = entry.label;
+    return acc;
+  },
+  {} as Record<EventCategory, Localized>,
+);
+
+export function eventCategoryLabel(category: EventCategory, lang: Lang): string {
+  return pick(EVENT_CATEGORY_LABELS[category], lang);
+}
+
+export const CATEGORY_FILTERS: readonly CategoryFilter[] = [
+  { id: 'all', label: { en: 'All events', vi: 'Tất cả' } },
+  ...EVENT_CATEGORY_ENTRIES.map((entry) => ({ id: entry.id, label: entry.label })),
 ];
 
 const SUNDAY_WORSHIP: ChurchEvent = {

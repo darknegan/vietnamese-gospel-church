@@ -122,7 +122,7 @@
               <span class="event-card__day">{{ ev.date }}</span>
               <span class="event-card__mo">{{ ev.month | localize: lang() }}</span>
             </span>
-            <span class="event-card__tag">{{ ev.category }}</span>
+            <span class="event-card__tag">{{ categoryLabel(ev.category) }}</span>
           </div>
           <h3 class="event-card__title">{{ ev.title | localize: lang() }}</h3>
           <p class="event-card__meta">{{ ev.time }} · {{ ev.location | localize: lang() }}</p>
