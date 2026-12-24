@@ -38,8 +38,8 @@ export class GiveComponent {
       icon: 'pi pi-envelope',
       title: { en: 'By mail', vi: 'Qua bưu điện' },
       body: {
-        en: 'Mail a check to the church office at the address listed in our footer.',
-        vi: 'Gửi ngân phiếu đến văn phòng hội thánh theo địa chỉ ở chân trang.',
+        en: 'Give in person on Sunday, give online through our giving partner, or contact the church office for mailing instructions.',
+        vi: 'Dâng hiến trực tiếp vào Chúa Nhật, dâng hiến trực tuyến qua đối tác của chúng tôi, hoặc liên hệ văn phòng hội thánh để biết hướng dẫn gửi bưu điện.',
       },
     },
   ];
@@ -48,8 +48,8 @@ export class GiveComponent {
     eyebrow: { en: 'Give', vi: 'Dâng hiến' } as Localized,
     title: { en: 'Partner with what God is doing here', vi: 'Đồng hành với điều Chúa đang làm' } as Localized,
     lead: {
-      en: 'Your generosity supports worship, discipleship, missions, and caring for our church family and neighbors in Garden Grove. Thank you for giving cheerfully.',
-      vi: 'Sự rộng rãi của bạn hỗ trợ thờ phượng, môn đồ hóa, truyền giáo và chăm sóc gia đình hội thánh cùng người lân cận tại Garden Grove. Cảm ơn bạn đã dâng hiến cách vui lòng.',
+      en: 'Your generosity supports worship, discipleship, missions, and caring for our church family and neighbors in Rogers, AR. Thank you for giving cheerfully.',
+      vi: 'Sự rộng rãi của bạn hỗ trợ thờ phượng, môn đồ hóa, truyền giáo và chăm sóc gia đình hội thánh cùng người lân cận tại Rogers, AR. Cảm ơn bạn đã dâng hiến cách vui lòng.',
     } as Localized,
     cardLabel: { en: 'Online giving', vi: 'Dâng hiến trực tuyến' } as Localized,
     cardTitle: { en: 'Give securely in less than a minute', vi: 'Dâng hiến an toàn chỉ trong chưa đầy một phút' } as Localized,

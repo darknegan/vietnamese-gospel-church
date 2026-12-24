@@ -17,10 +17,10 @@ describe('App', () => {
     expect(app).toBeTruthy();
   });
 
-  it('should render the site header', async () => {
+  it('should render the main layout shell', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('app-site-header')).toBeTruthy();
+    expect(compiled.querySelector('app-main-layout')).toBeTruthy();
   });
 });
