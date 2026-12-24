@@ -15,17 +15,17 @@ export const LEADERS: readonly Leader[] = [
     name: 'Pastor Duc',
     role: { en: 'Lead Pastor', vi: 'Mục Sư Quản Nhiệm' },
     bio: {
-      en: 'Pastor Duc has shepherded our church family for over a decade, preaching the gospel in both Vietnamese and English.',
-      vi: 'Mục sư Đức đã chăn dắt gia đình hội thánh hơn mười năm, rao giảng Phúc Âm bằng cả tiếng Việt và tiếng Anh.',
+      en: 'Pastor Duc has shepherded our church family for over a year, preaching the gospel in Vietnamese.',
+      vi: 'Mục sư Đức đã chăn dắt gia đình hội thánh hơn một năm, rao giảng Phúc Âm bằng tiếng Việt.',
     },
     image: PASTOR_DUC,
   },
   {
     name: 'Denney Nguyễn',
-    role: { en: 'Worship & Music Lead', vi: 'Trưởng Ban Thờ Phượng' },
+    role: { en: 'Pastor', vi: 'Mục sư' },
     bio: {
-      en: 'Denney guides our worship team, blending Vietnamese hymns and contemporary songs each Sunday.',
-      vi: 'Anh Denney hướng dẫn ban thờ phượng, hòa quyện thánh ca tiếng Việt và bài hát đương đại mỗi Chúa Nhật.',
+      en: 'Denney serves as pastor under the guidance of Pastor Duc, caring for our congregation alongside him.',
+      vi: 'Mục sư Denney phục vụ dưới sự hướng dẫn của Mục sư Đức, chăm sóc hội chúng cùng ngài.',
     },
     image: DENNEY_NGUYEN,
     objectPosition: 'center top',
