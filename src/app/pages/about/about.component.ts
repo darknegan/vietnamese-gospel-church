@@ -34,8 +34,8 @@ export class AboutComponent {
     eyebrow: { en: 'About us', vi: 'Về chúng tôi' } as Localized,
     title: { en: 'A church family rooted in the gospel', vi: 'Một gia đình hội thánh đặt nền trên Phúc Âm' } as Localized,
     lead: {
-      en: 'Vietnamese Gospel Church is a bilingual community in Garden Grove where Vietnamese heritage and the hope of Jesus meet across every generation.',
-      vi: 'Hội Thánh Phúc Âm là một cộng đồng song ngữ tại Garden Grove, nơi di sản Việt và niềm hy vọng nơi Chúa Giê-xu gặp nhau qua mọi thế hệ.',
+      en: 'Vietnamese Gospel Church is a bilingual community in Rogers, AR where Vietnamese heritage and the hope of Jesus meet across every generation.',
+      vi: 'Hội Thánh Phúc Âm là một cộng đồng song ngữ tại Rogers, AR, nơi di sản Việt và niềm hy vọng nơi Chúa Giê-xu gặp nhau qua mọi thế hệ.',
     } as Localized,
     storyEyebrow: { en: 'Our story', vi: 'Câu chuyện của chúng tôi' } as Localized,
     storyTitle: { en: 'Two languages, one family', vi: 'Hai ngôn ngữ, một gia đình' } as Localized,

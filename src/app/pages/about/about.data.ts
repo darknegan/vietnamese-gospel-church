@@ -24,8 +24,8 @@ export const LEADERS: readonly Leader[] = [
     name: 'Denny Nguyễn',
     role: { en: 'Worship & Music Lead', vi: 'Trưởng Ban Thờ Phượng' },
     bio: {
-      en: 'David guides our worship team, blending Vietnamese hymns and contemporary songs each Sunday.',
-      vi: 'Anh David hướng dẫn ban thờ phượng, hòa quyện thánh ca tiếng Việt và bài hát đương đại mỗi Chúa Nhật.',
+      en: 'Denney guides our worship team, blending Vietnamese hymns and contemporary songs each Sunday.',
+      vi: 'Anh Denney hướng dẫn ban thờ phượng, hòa quyện thánh ca tiếng Việt và bài hát đương đại mỗi Chúa Nhật.',
     },
     image: DENNEY_NGUYEN,
     objectPosition: 'center top',
@@ -55,8 +55,8 @@ export const PILLARS: readonly Pillar[] = [
   {
     title: { en: 'Mission', vi: 'Sứ Mạng' },
     body: {
-      en: 'We serve our neighbors in Garden Grove and beyond, sharing the hope of the gospel in word and deed.',
-      vi: 'Chúng tôi phục vụ người lân cận tại Garden Grove và xa hơn, chia sẻ niềm hy vọng của Phúc Âm bằng lời nói và việc làm.',
+      en: 'We serve our neighbors in Rogers, AR and beyond, sharing the hope of the gospel in word and deed.',
+      vi: 'Chúng tôi phục vụ người lân cận tại Rogers, AR và xa hơn, chia sẻ niềm hy vọng của Phúc Âm bằng lời nói và việc làm.',
     },
   },
 ];
