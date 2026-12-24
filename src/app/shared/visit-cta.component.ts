@@ -24,41 +24,32 @@ import { SITE } from './site.data';
             <a
               pButton
               size="large"
+              class="visit-cta__btn-ivory"
               [routerLink]="'/visit'"
-              styleClass="visit-cta__btn-ivory"
               [label]="labels().planVisit | localize: lang()"
             ></a>
             <a
               pButton
               size="large"
+              class="visit-cta__btn-outline"
               [outlined]="true"
               [href]="site.mapUrl"
               target="_blank"
               rel="noopener"
-              styleClass="visit-cta__btn-outline"
               [label]="labels().directions | localize: lang()"
             ></a>
           } @else {
-            <a pButton size="large" [routerLink]="'/visit'" [label]="labels().planVisit | localize: lang()"></a>
+            <a
+              pButton
+              size="large"
+              class="visit-cta__btn-ivory"
+              [routerLink]="'/visit'"
+              [label]="labels().planVisit | localize: lang()"
+            ></a>
           }
         </div>
       </div>
     </section>
-  `,
-  styles: `
-    :host {
-      display: block;
-    }
-    :host ::ng-deep .visit-cta__btn-ivory {
-      background: var(--vgc-ivory) !important;
-      border-color: var(--vgc-ivory) !important;
-      color: var(--vgc-crimson) !important;
-    }
-    :host ::ng-deep .visit-cta__btn-outline {
-      border-color: var(--vgc-ivory) !important;
-      color: var(--vgc-ivory) !important;
-      background: transparent !important;
-    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

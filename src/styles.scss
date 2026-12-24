@@ -565,3 +565,120 @@ img {
     text-align: left;
   }
 }
+
+/* —— PrimeNG overrides on brand surfaces (theme bleed-through fixes) —— */
+
+/* Crimson visit CTA band */
+.visit-cta .visit-cta__btns .p-button.visit-cta__btn-ivory,
+.visit-cta .visit-cta__btns a.p-button.visit-cta__btn-ivory {
+  background-color: #f6f1e9 !important;
+  border-color: #f6f1e9 !important;
+  color: #8a2433 !important;
+
+  &:hover,
+  &:focus-visible {
+    background-color: #efe7da !important;
+    border-color: #efe7da !important;
+    color: #71202c !important;
+  }
+}
+
+.visit-cta .visit-cta__btns .p-button.visit-cta__btn-outline,
+.visit-cta .visit-cta__btns a.p-button.visit-cta__btn-outline.p-button-outlined {
+  background-color: transparent !important;
+  border-color: #f6f1e9 !important;
+  color: #f6f1e9 !important;
+
+  &:hover,
+  &:focus-visible {
+    background-color: rgba(246, 241, 233, 0.12) !important;
+    border-color: #f6f1e9 !important;
+    color: #f6f1e9 !important;
+  }
+}
+
+/* Outlined buttons on dark photo / ink surfaces */
+.hero .p-button.hero__btn-outline,
+.hero .p-button.vgc-btn-outline-ivory,
+nav.mobile .p-button.mobile__cta.p-button-outlined,
+.vgc-band--dark .p-button.p-button-outlined:not(.visit-cta__btn-outline),
+.vgc-band--raised .p-button.p-button-outlined:not(.visit-cta__btn-outline),
+.inner-hero .p-button.p-button-outlined {
+  background-color: transparent !important;
+  border-color: #f6f1e9 !important;
+  color: #f6f1e9 !important;
+
+  &:hover,
+  &:focus-visible {
+    background-color: rgba(246, 241, 233, 0.12) !important;
+    border-color: #f6f1e9 !important;
+    color: #f6f1e9 !important;
+  }
+}
+
+.latest .p-button.latest__btn-outline,
+.featured .p-button.featured__btn-outline {
+  background-color: transparent !important;
+  border-color: #f6f1e9 !important;
+  color: #f6f1e9 !important;
+
+  &:hover,
+  &:focus-visible {
+    background-color: rgba(246, 241, 233, 0.12) !important;
+  }
+}
+
+/* About — What we believe accordion (dark raised band) */
+p-accordion.beliefs__accordion,
+.beliefs__accordion.p-accordion {
+  .p-accordionpanel {
+    background: #211b17 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .p-accordionheader,
+  p-accordionheader.p-accordionheader {
+    background: #211b17 !important;
+    color: #f6f1e9 !important;
+    border: 0 !important;
+    border-bottom: 1px solid rgba(246, 241, 233, 0.14) !important;
+
+    &:hover,
+    &:focus-visible,
+    &[data-p-active='true'] {
+      background: #211b17 !important;
+      color: #f6f1e9 !important;
+    }
+  }
+
+  .p-accordioncontent,
+  .p-accordioncontent-content,
+  .p-accordioncontent .p-motion {
+    background: #211b17 !important;
+    color: #b9ad9d !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .p-accordioncontent-content {
+    padding-block: 1rem 1.25rem;
+  }
+
+  .belief__title {
+    color: #f6f1e9;
+  }
+
+  .belief__body {
+    color: #b9ad9d;
+  }
+
+  .belief__refs-label,
+  .belief__ref {
+    color: #d9a45b;
+  }
+
+  .belief__ref {
+    border-color: rgba(217, 164, 91, 0.45);
+  }
+}

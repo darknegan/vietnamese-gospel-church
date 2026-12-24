@@ -29,7 +29,7 @@
         </p>
         <div class="latest__btns">
           <a pButton icon="pi pi-play" [href]="latest.url" target="_blank" rel="noopener" [label]="t.watch | localize: lang()"></a>
-          <a pButton [outlined]="true" styleClass="latest__btn-outline" icon="pi pi-volume-up" [href]="latest.url" target="_blank" rel="noopener" [label]="t.listen | localize: lang()"></a>
+          <a pButton class="latest__btn-outline" [outlined]="true" icon="pi pi-volume-up" [href]="latest.url" target="_blank" rel="noopener" [label]="t.listen | localize: lang()"></a>
         </div>
       </div>
     </article>

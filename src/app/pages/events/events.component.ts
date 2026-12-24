@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { NgOptimizedImage } from '@angular/common';
 import { ButtonModule } from 'primeng/button';
-import { TagModule } from 'primeng/tag';
 import { LanguageService } from '../../core/language.service';
 import { LocalizePipe } from '../../core/localize.pipe';
 import { Localized } from '../../core/i18n.types';
@@ -18,7 +17,7 @@ import {
 
 @Component({
   selector: 'app-events',
-  imports: [NgOptimizedImage, ButtonModule, TagModule, LocalizePipe, InnerHeroComponent, VisitCtaComponent],
+  imports: [NgOptimizedImage, ButtonModule, LocalizePipe, InnerHeroComponent, VisitCtaComponent],
   templateUrl: './events.component.html',
   styleUrl: './events.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -112,33 +112,14 @@
   line-height: 1.6;
 }
 
-:host ::ng-deep .beliefs__accordion {
+:host ::ng-deep p-accordion.beliefs__accordion {
+  display: block;
   max-width: 55rem;
   margin-inline: auto;
+}
 
-  .p-accordionheader {
-    background: transparent !important;
-    border: 0;
-    border-bottom: 1px solid var(--vgc-border) !important;
-    color: var(--vgc-on-dark);
-    min-height: 72px;
-  }
-
-  .p-accordioncontent,
-  .p-accordioncontent-content {
-    background: transparent !important;
-    border: 0;
-    box-shadow: none;
-  }
-
-  .p-accordioncontent-content {
-    color: var(--vgc-text-muted);
-    padding-block: 1rem 1.25rem;
-  }
-
-  .p-accordionpanel {
-    background: transparent;
-  }
+:host ::ng-deep p-accordion.beliefs__accordion .p-accordionheader {
+  min-height: 72px;
 }
 
 .belief__num {
