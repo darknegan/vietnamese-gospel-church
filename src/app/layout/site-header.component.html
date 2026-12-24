@@ -1,13 +1,15 @@
-<header class="hdr">
-  <div class="hdr__inner vgc-container">
+<header
+  class="hdr"
+  [class.hdr--home]="isHome()"
+  [class.hdr--scrolled]="scrolled()"
+  [class.hdr--menu-open]="mobileOpen()"
+>
+  <div class="hdr__row">
     <a class="brand" routerLink="/" (click)="closeMobile()" aria-label="Vietnamese Gospel Church — home">
-      <span class="brand__cross" aria-hidden="true">
-        <span class="brand__cross-v"></span>
-        <span class="brand__cross-h"></span>
-      </span>
-      <span class="brand__text">
-        <span class="brand__name">Vietnamese Gospel Church</span>
-        <span class="brand__vi">Hội Thánh Phúc Âm</span>
+      <img class="brand__logo" [src]="logoLight" width="58" height="52" alt="" />
+      <span class="brand__wordmark" aria-hidden="true">
+        <span>Vietnamese</span>
+        <span>Gospel Church</span>
       </span>
     </a>
 
@@ -29,19 +31,34 @@
     </nav>
 
     <div class="actions">
-      <div class="lang" role="group" aria-label="Language">
-        <button type="button" class="lang__btn" [class.is-active]="lang() === 'en'" (click)="setLang('en')">
+      <div class="lang-toggle" role="group" [attr.aria-label]="lang() === 'vi' ? 'Ngôn ngữ' : 'Language'">
+        <button
+          type="button"
+          class="lang-toggle__seg"
+          [class.is-active]="lang() === 'en'"
+          (click)="setLang('en')"
+        >
           EN
         </button>
-        <span class="lang__sep" aria-hidden="true">/</span>
-        <button type="button" class="lang__btn" [class.is-active]="lang() === 'vi'" (click)="setLang('vi')">
-          VI
+        <button
+          type="button"
+          class="lang-toggle__seg lang-toggle__seg--long"
+          [class.is-active]="lang() === 'vi'"
+          (click)="setLang('vi')"
+        >
+          <span class="lang-toggle__desk">{{ lang() === 'vi' ? 'Tiếng Việt' : 'Tiếng Việt' }}</span>
+          <span class="lang-toggle__mob">VI</span>
         </button>
       </div>
 
       <a class="give-link" [href]="site.givingUrl" target="_blank" rel="noopener">{{ giveLabel | localize: lang() }}</a>
 
-      <a pButton rounded [routerLink]="'/visit'" class="visit-btn" [label]="visitLabel | localize: lang()"></a>
+      <a
+        pButton
+        class="visit-btn"
+        [routerLink]="'/visit'"
+        [label]="visitLabel | localize: lang()"
+      ></a>
 
       <button
         type="button"
@@ -73,7 +90,7 @@
         }
         <li>
           <a
-            class="mobile__link mobile__link--give"
+            class="mobile__link"
             [href]="site.givingUrl"
             target="_blank"
             rel="noopener"
@@ -85,9 +102,9 @@
       </ul>
       <a
         pButton
-        rounded
-        [routerLink]="'/visit'"
         class="mobile__cta"
+        [outlined]="true"
+        [routerLink]="'/visit'"
         [label]="visitLabel | localize: lang()"
         (click)="closeMobile()"
       ></a>

@@ -7,6 +7,7 @@ import { TooltipModule } from 'primeng/tooltip';
 import { LanguageService } from '../../core/language.service';
 import { LocalizePipe } from '../../core/localize.pipe';
 import { Localized } from '../../core/i18n.types';
+import { InnerHeroComponent } from '../../shared/inner-hero.component';
 import { PEOPLE, SINGING } from '../../shared/church-assets';
 import { LEADERS, PILLARS } from './about.data';
 import { BELIEFS } from './about-beliefs.data';
@@ -14,7 +15,15 @@ import { scriptureTooltip } from './scripture-esv.data';
 
 @Component({
   selector: 'app-about',
-  imports: [NgOptimizedImage, RouterLink, ButtonModule, AccordionModule, TooltipModule, LocalizePipe],
+  imports: [
+    NgOptimizedImage,
+    RouterLink,
+    ButtonModule,
+    AccordionModule,
+    TooltipModule,
+    LocalizePipe,
+    InnerHeroComponent,
+  ],
   templateUrl: './about.component.html',
   styleUrl: './about.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -23,8 +32,8 @@ export class AboutComponent {
   private readonly languageService = inject(LanguageService);
   readonly lang = this.languageService.lang;
 
+  readonly heroImage = PEOPLE[0];
   readonly storyImage = SINGING[2];
-  readonly missionImage = PEOPLE[0];
   readonly leaders = LEADERS;
   readonly pillars = PILLARS;
   readonly beliefs = BELIEFS;

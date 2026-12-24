@@ -2,44 +2,22 @@
   display: block;
 }
 
-::ng-deep .galleria-item {
-  width: 100%;
-  max-height: 560px;
-  object-fit: cover;
-  display: block;
-  border-radius: var(--vgc-radius);
-}
-
-::ng-deep .galleria-thumb {
-  width: 96px;
-  height: 64px;
-  object-fit: cover;
-  display: block;
-}
-
-.gallery-more {
-  background: var(--vgc-surface);
-}
-
-.gallery-more__title {
-  text-align: center;
-  margin-bottom: 2.5rem;
-}
-
-.masonry {
+.mosaic {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(12, 1fr);
+  grid-auto-rows: 140px;
   gap: 1rem;
 }
 
-.masonry__item {
-  position: relative;
+.mosaic__tile {
   margin: 0;
-  aspect-ratio: 4 / 3;
-  border-radius: var(--vgc-radius-sm);
+  border-radius: var(--vgc-radius);
   overflow: hidden;
+  grid-column: span 4;
 
   img {
+    width: 100%;
+    height: 100%;
     object-fit: cover;
     transition: transform 0.4s ease;
   }
@@ -48,21 +26,76 @@
     transform: scale(1.05);
   }
 
-  &:nth-child(1),
-  &:nth-child(6) {
+  &--hero {
+    grid-column: span 7;
     grid-row: span 2;
-    aspect-ratio: 4 / 5;
+  }
+
+  &:nth-child(2) {
+    grid-column: span 5;
+  }
+
+  &:nth-child(3) {
+    grid-column: span 5;
+  }
+
+  &:nth-child(4),
+  &:nth-child(5),
+  &:nth-child(6) {
+    grid-column: span 4;
   }
 }
 
-@media (max-width: 700px) {
-  .masonry {
-    grid-template-columns: 1fr 1fr;
+.gallery-more__title {
+  margin-bottom: 1.5rem;
+}
+
+.more-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  grid-auto-rows: 200px;
+}
+
+.more-grid__item {
+  margin: 0;
+  border-radius: var(--vgc-radius);
+  overflow: hidden;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 
-  .masonry__item:nth-child(1),
-  .masonry__item:nth-child(6) {
+  &--tall {
+    grid-row: span 2;
+  }
+}
+
+@media (max-width: 768px) {
+  .mosaic {
+    grid-template-columns: 1fr;
+    grid-auto-rows: auto;
+  }
+
+  .mosaic__tile,
+  .mosaic__tile--hero {
+    grid-column: 1 / -1;
     grid-row: auto;
     aspect-ratio: 4 / 3;
+  }
+
+  .more-grid {
+    grid-template-columns: repeat(2, 1fr);
+    grid-auto-rows: auto;
+  }
+
+  .more-grid__item {
+    aspect-ratio: 4 / 3;
+
+    &--tall {
+      grid-row: span 1;
+    }
   }
 }

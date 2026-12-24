@@ -3,11 +3,13 @@ import { ButtonModule } from 'primeng/button';
 import { LanguageService } from '../../core/language.service';
 import { LocalizePipe } from '../../core/localize.pipe';
 import { Localized } from '../../core/i18n.types';
+import { InnerHeroComponent } from '../../shared/inner-hero.component';
+import { COMMUNION } from '../../shared/church-assets';
 import { SITE } from '../../shared/site.data';
 
 @Component({
   selector: 'app-give',
-  imports: [ButtonModule, LocalizePipe],
+  imports: [ButtonModule, LocalizePipe, InnerHeroComponent],
   templateUrl: './give.component.html',
   styleUrl: './give.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -16,6 +18,7 @@ export class GiveComponent {
   private readonly languageService = inject(LanguageService);
   readonly lang = this.languageService.lang;
   readonly site = SITE;
+  readonly heroImage = COMMUNION;
 
   readonly ways: readonly { icon: string; title: Localized; body: Localized }[] = [
     {

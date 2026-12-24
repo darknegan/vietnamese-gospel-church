@@ -1,9 +1,10 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { NgOptimizedImage } from '@angular/common';
-import { GalleriaModule } from 'primeng/galleria';
 import { LanguageService } from '../../core/language.service';
 import { LocalizePipe } from '../../core/localize.pipe';
 import { Localized } from '../../core/i18n.types';
+import { InnerHeroComponent } from '../../shared/inner-hero.component';
+import { VisitCtaComponent } from '../../shared/visit-cta.component';
 import { FOOD, KIDS, PEOPLE, SINGING, TET } from '../../shared/church-assets';
 
 interface GalleryImage {
@@ -13,7 +14,7 @@ interface GalleryImage {
 
 @Component({
   selector: 'app-gallery',
-  imports: [NgOptimizedImage, GalleriaModule, LocalizePipe],
+  imports: [NgOptimizedImage, LocalizePipe, InnerHeroComponent, VisitCtaComponent],
   templateUrl: './gallery.component.html',
   styleUrl: './gallery.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -21,6 +22,8 @@ interface GalleryImage {
 export class GalleryComponent {
   private readonly languageService = inject(LanguageService);
   readonly lang = this.languageService.lang;
+
+  readonly heroImage = TET[2];
 
   readonly featured: GalleryImage[] = [
     { src: TET[0], alt: 'Tết celebration at church' },
@@ -36,17 +39,11 @@ export class GalleryComponent {
     { src: TET[4], alt: 'Tết festivities' },
     { src: KIDS[1], alt: 'Kids at church' },
     { src: PEOPLE[2], alt: 'Fellowship after service' },
-    { src: FOOD[2], alt: 'Shared meal' },
+    { src: PEOPLE[1], alt: 'Fellowship greeting' },
     { src: TET[6], alt: 'Cultural celebration' },
     { src: SINGING[3], alt: 'Congregational singing' },
     { src: PEOPLE[4], alt: 'Community gathering' },
     { src: KIDS[2], alt: 'Children learning' },
-  ];
-
-  readonly responsiveOptions = [
-    { breakpoint: '991px', numVisible: 4 },
-    { breakpoint: '767px', numVisible: 3 },
-    { breakpoint: '575px', numVisible: 2 },
   ];
 
   readonly t = {

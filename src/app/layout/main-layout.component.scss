@@ -7,4 +7,10 @@
 main {
   flex: 1;
   outline: none;
+  padding-top: var(--vgc-header-h);
+
+  @media (max-width: 1366px) {
+    padding-top: var(--vgc-header-h-compact);
+  }
 }
+

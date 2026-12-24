@@ -1,5 +1,5 @@
 import { Localized } from '../../core/i18n.types';
-import { FOOD, KIDS, PEOPLE, SINGING } from '../../shared/church-assets';
+import { HERO_WORSHIP, KIDS, PEOPLE, TET } from '../../shared/church-assets';
 
 export interface Ministry {
   readonly id: string;
@@ -42,7 +42,7 @@ export const MINISTRIES: readonly Ministry[] = [
       vi: 'Chúng tôi cất tiếng hát bằng tiếng Việt và tiếng Anh, hòa quyện thánh ca và bài hát đương đại để cùng nhau thờ phượng Chúa Giê-xu.',
     },
     meta: { en: 'Rehearsal · Thursdays', vi: 'Tập dượt · Thứ Năm' },
-    image: SINGING[0],
+    image: HERO_WORSHIP,
   },
   {
     id: 'fellowship',
@@ -53,6 +53,6 @@ export const MINISTRIES: readonly Ministry[] = [
       vi: 'Những bữa ăn chung và lòng hiếu khách, nơi tình thân hữu thêm sâu đậm và không ai phải ăn một mình. Mọi người đều được chào đón.',
     },
     meta: { en: 'First Sunday · Lunch', vi: 'Chúa Nhật đầu tháng · Bữa trưa' },
-    image: FOOD[0],
+    image: TET[2],
   },
 ];

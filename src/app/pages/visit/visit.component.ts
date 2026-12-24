@@ -1,29 +1,28 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { ButtonModule } from 'primeng/button';
-import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { LanguageService } from '../../core/language.service';
 import { LocalizePipe } from '../../core/localize.pipe';
 import { Localized } from '../../core/i18n.types';
+import { InnerHeroComponent } from '../../shared/inner-hero.component';
+import { VisitCtaComponent } from '../../shared/visit-cta.component';
+import { PEOPLE } from '../../shared/church-assets';
 import { SERVICE_TIMES, SITE } from '../../shared/site.data';
+import { WHAT_TO_EXPECT } from '../home/home.data';
 
 @Component({
   selector: 'app-visit',
-  imports: [ButtonModule, LocalizePipe],
+  imports: [LocalizePipe, InnerHeroComponent, VisitCtaComponent],
   templateUrl: './visit.component.html',
   styleUrl: './visit.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class VisitComponent {
   private readonly languageService = inject(LanguageService);
-  private readonly sanitizer = inject(DomSanitizer);
 
   readonly lang = this.languageService.lang;
   readonly site = SITE;
   readonly serviceTimes = SERVICE_TIMES;
-
-  readonly mapEmbed: SafeResourceUrl = this.sanitizer.bypassSecurityTrustResourceUrl(
-    'https://www.google.com/maps?q=626+W+Olive+St,+Rogers,+AR+72756&output=embed',
-  );
+  readonly expectItems = WHAT_TO_EXPECT;
+  readonly heroImage = PEOPLE[1];
 
   readonly tips: readonly { icon: string; title: Localized; body: Localized }[] = [
     {
@@ -56,14 +55,17 @@ export class VisitComponent {
     eyebrow: { en: 'Plan a visit', vi: 'Lên kế hoạch ghé thăm' } as Localized,
     title: { en: 'We can’t wait to meet you', vi: 'Chúng tôi rất mong gặp bạn' } as Localized,
     lead: {
-      en: 'Here’s everything you need to know for your first Sunday. Have a question? Reach out anytime.',
-      vi: 'Đây là tất cả những gì bạn cần biết cho Chúa Nhật đầu tiên. Có câu hỏi? Hãy liên hệ bất cứ lúc nào.',
+      en: 'Here’s everything you need to know for your first Sunday.',
+      vi: 'Đây là tất cả những gì bạn cần biết cho Chúa Nhật đầu tiên.',
     } as Localized,
     timesTitle: { en: 'Service times', vi: 'Giờ nhóm' } as Localized,
     findUs: { en: 'Find us', vi: 'Tìm chúng tôi' } as Localized,
-    address: { en: 'Address', vi: 'Địa chỉ' } as Localized,
-    contact: { en: 'Contact', vi: 'Liên hệ' } as Localized,
-    directions: { en: 'Get directions', vi: 'Chỉ đường' } as Localized,
+    locationNote: {
+      en: 'Join us this Sunday at 3:00 PM.',
+      vi: 'Hãy cùng chúng tôi vào Chúa Nhật lúc 3:00 PM.',
+    } as Localized,
+    expectEyebrow: { en: 'You are welcome here', vi: 'Bạn được chào đón' } as Localized,
+    expectTitle: { en: 'What to expect on Sunday', vi: 'Điều bạn sẽ thấy vào Chúa Nhật' } as Localized,
     tipsTitle: { en: 'Good to know', vi: 'Điều nên biết' } as Localized,
   };
 }

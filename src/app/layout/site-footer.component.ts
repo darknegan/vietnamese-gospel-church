@@ -2,7 +2,8 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LanguageService } from '../core/language.service';
 import { LocalizePipe } from '../core/localize.pipe';
-import { Localized } from '../core/i18n.types';
+import { Lang, Localized } from '../core/i18n.types';
+import { LOGO_LIGHT } from '../shared/church-assets';
 import { SITE } from '../shared/site.data';
 
 interface FooterLink {
@@ -28,7 +29,15 @@ export class SiteFooterComponent {
 
   readonly lang = this.languageService.lang;
   readonly site = SITE;
+  readonly logoLight = LOGO_LIGHT;
   readonly year = new Date().getFullYear();
+
+  readonly connectTitle: Localized = { en: 'Connect', vi: 'Kết Nối' };
+  readonly giveOnline: Localized = { en: 'Give online', vi: 'Dâng hiến trực tuyến' };
+
+  setLang(lang: Lang): void {
+    this.languageService.set(lang);
+  }
 
   readonly blurb: Localized = {
     en: 'A Vietnamese-American church family worshiping Jesus across two languages and every generation.',
@@ -51,16 +60,6 @@ export class SiteFooterComponent {
         { label: { en: 'Ministries', vi: 'Mục vụ' }, path: '/ministries' },
         { label: { en: 'Sermons', vi: 'Bài giảng' }, path: '/sermons' },
         { label: { en: 'Gallery', vi: 'Hình ảnh' }, path: '/gallery' },
-      ],
-    },
-    {
-      title: { en: 'Connect', vi: 'Kết Nối' },
-      links: [
-        {
-          label: { en: 'Give online', vi: 'Dâng hiến' },
-          path: SITE.givingUrl,
-          external: true,
-        },
       ],
     },
   ];

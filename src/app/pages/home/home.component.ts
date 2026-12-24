@@ -5,15 +5,15 @@ import { ButtonModule } from 'primeng/button';
 import { LanguageService } from '../../core/language.service';
 import { LocalizePipe } from '../../core/localize.pipe';
 import { Localized } from '../../core/i18n.types';
-import { HERO_WORSHIP, KIDS, PEOPLE, TEACHING, TET } from '../../shared/church-assets';
-import { SITE } from '../../shared/site.data';
+import { HERO_WORSHIP, KIDS, LOGO_LIGHT, PEOPLE, TEACHING, TET } from '../../shared/church-assets';
+import { VisitCtaComponent } from '../../shared/visit-cta.component';
 import { WHAT_TO_EXPECT } from './home.data';
 import { MINISTRIES } from '../ministries/ministries.data';
 import { EVENT_GROUPS, EventCategory, eventCategoryLabel } from '../events/events.data';
 
 @Component({
   selector: 'app-home',
-  imports: [NgOptimizedImage, RouterLink, ButtonModule, LocalizePipe],
+  imports: [NgOptimizedImage, RouterLink, ButtonModule, LocalizePipe, VisitCtaComponent],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -21,9 +21,8 @@ import { EVENT_GROUPS, EventCategory, eventCategoryLabel } from '../events/event
 export class HomeComponent {
   private readonly languageService = inject(LanguageService);
   readonly lang = this.languageService.lang;
-  readonly site = SITE;
-
   readonly heroImage = HERO_WORSHIP;
+  readonly logoLight = LOGO_LIGHT;
   readonly bentoTiles: readonly {
     image: string;
     name: Localized;
@@ -45,7 +44,18 @@ export class HomeComponent {
 
   readonly expectItems = WHAT_TO_EXPECT;
   readonly ministries = MINISTRIES;
-  readonly upcoming = EVENT_GROUPS.flatMap((g) => g.events).slice(0, 3);
+  readonly upcoming = EVENT_GROUPS.flatMap((g) => g.events).slice(0, 1);
+
+  readonly visitCtaLabels = {
+    eyebrow: { en: 'Visit us', vi: 'Ghé thăm chúng tôi' } as Localized,
+    title: { en: 'We would love to meet you this Sunday.', vi: 'Chúng tôi rất mong gặp bạn Chúa Nhật này.' } as Localized,
+    info: {
+      en: 'Rogers, AR · Sundays at 3:00 PM',
+      vi: 'Rogers, AR · Chúa Nhật lúc 3:00 PM',
+    } as Localized,
+    planVisit: { en: 'Plan a visit', vi: 'Lên kế hoạch ghé thăm' } as Localized,
+    directions: { en: 'Get directions', vi: 'Chỉ đường' } as Localized,
+  };
 
   categoryLabel(category: EventCategory): string {
     return eventCategoryLabel(category, this.lang());
@@ -85,13 +95,5 @@ export class HomeComponent {
     evTitle: { en: 'Gather with us this week', vi: 'Cùng nhóm trong tuần này' } as Localized,
     evAll: { en: 'Full calendar', vi: 'Lịch đầy đủ' } as Localized,
     evDetails: { en: 'Details', vi: 'Chi tiết' } as Localized,
-    ctaEyebrow: { en: 'Visit us', vi: 'Ghé thăm chúng tôi' } as Localized,
-    ctaTitle: { en: 'We would love to meet you this Sunday.', vi: 'Chúng tôi rất mong gặp bạn Chúa Nhật này.' } as Localized,
-    ctaInfo: {
-      en: '626 W Olive St, Rogers, AR · Sundays at 3:00 PM',
-      vi: '626 W Olive St, Rogers, AR · Chúa Nhật lúc 3:00 PM',
-    } as Localized,
-    directions: { en: 'Get directions', vi: 'Chỉ đường' } as Localized,
-    contact: { en: 'Contact us', vi: 'Liên hệ' } as Localized,
   };
 }

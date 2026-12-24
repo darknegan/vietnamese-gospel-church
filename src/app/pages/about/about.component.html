@@ -1,13 +1,11 @@
-<section class="page-head">
-  <div class="vgc-container">
-    <span class="vgc-eyebrow">{{ t.eyebrow | localize: lang() }}</span>
-    <h1>{{ t.title | localize: lang() }}</h1>
-    <p class="page-head__lead">{{ t.lead | localize: lang() }}</p>
-  </div>
-</section>
+<app-inner-hero
+  [image]="heroImage"
+  [eyebrow]="t.eyebrow"
+  [title]="t.title"
+  [lead]="t.lead"
+/>
 
-<!-- STORY -->
-<section class="vgc-section">
+<section class="vgc-section vgc-band--dark">
   <div class="vgc-container story">
     <div class="story__copy">
       <span class="vgc-eyebrow">{{ t.storyEyebrow | localize: lang() }}</span>
@@ -16,22 +14,21 @@
       <p class="vgc-lead story__p">{{ t.storyP2 | localize: lang() }}</p>
     </div>
     <div class="story__media">
-      <img [ngSrc]="storyImage" fill sizes="(max-width: 900px) 100vw, 41vw" alt="Our church family worshiping together" />
+      <img [ngSrc]="storyImage" width="640" height="480" sizes="(max-width: 900px) 100vw, 41vw" alt="Our church family worshiping together" />
     </div>
   </div>
 </section>
 
-<!-- PILLARS -->
-<section class="vgc-section pillars">
+<section class="vgc-section vgc-band--raised pillars">
   <div class="vgc-container">
     <div class="pillars__head">
       <span class="vgc-eyebrow vgc-eyebrow--center">{{ t.pillarsEyebrow | localize: lang() }}</span>
       <h2 class="section-title">{{ t.pillarsTitle | localize: lang() }}</h2>
     </div>
     <div class="pillars__grid">
-      @for (pillar of pillars; track pillar.title.en) {
-        <article class="pillar">
-          <span class="pillar__icon" aria-hidden="true"><i class="pi pi-bookmark"></i></span>
+      @for (pillar of pillars; track pillar.title.en; let i = $index) {
+        <article class="pillar vgc-card">
+          <span class="pillar__num">{{ (i + 1).toString().padStart(2, '0') }}</span>
           <h3 class="pillar__title">{{ pillar.title | localize: lang() }}</h3>
           <p class="pillar__body">{{ pillar.body | localize: lang() }}</p>
         </article>
@@ -40,8 +37,7 @@
   </div>
 </section>
 
-<!-- LEADERSHIP -->
-<section class="vgc-section">
+<section class="vgc-section vgc-band--dark">
   <div class="vgc-container">
     <div class="lead-head">
       <span class="vgc-eyebrow">{{ t.leadersEyebrow | localize: lang() }}</span>
@@ -49,21 +45,22 @@
     </div>
     <div class="leaders">
       @for (leader of leaders; track leader.name) {
-        <article class="leader">
+        <article class="leader vgc-card">
           <div class="leader__photo">
             <img
               [ngSrc]="leader.image"
-              fill
-              sizes="(max-width: 800px) 100vw, 28vw"
+              width="380"
+              height="475"
+              sizes="(max-width: 800px) 100vw, 380px"
               [alt]="leader.name"
               [style.object-fit]="'cover'"
               [style.object-position]="leader.objectPosition ?? 'center center'"
-              [style.transform]="leader.imageScale ? 'scale(' + leader.imageScale + ')' : null"
-              [style.transform-origin]="leader.imageScale ? 'center center' : null"
             />
           </div>
           <div class="leader__body">
             <h3 class="leader__name">{{ leader.name }}</h3>
+            <p class="leader__role">{{ leader.role | localize: lang() }}</p>
+            <p class="leader__bio">{{ leader.bio | localize: lang() }}</p>
           </div>
         </article>
       }
@@ -71,8 +68,7 @@
   </div>
 </section>
 
-<!-- WHAT WE BELIEVE -->
-<section class="vgc-section beliefs">
+<section class="vgc-section vgc-band--raised beliefs">
   <div class="vgc-container">
     <div class="beliefs__head">
       <span class="vgc-eyebrow vgc-eyebrow--center">{{ t.beliefsEyebrow | localize: lang() }}</span>
@@ -110,10 +106,9 @@
   </div>
 </section>
 
-<!-- CTA -->
 <section class="about-cta">
   <div class="vgc-container about-cta__inner">
     <h2 class="about-cta__title">{{ t.ctaTitle | localize: lang() }}</h2>
-    <a pButton rounded size="large" routerLink="/visit" [label]="t.visit | localize: lang()"></a>
+    <a pButton size="large" class="about-cta__btn" routerLink="/visit" [label]="t.visit | localize: lang()"></a>
   </div>
 </section>
