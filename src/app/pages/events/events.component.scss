@@ -131,6 +131,26 @@
   margin-top: 0.75rem;
 }
 
+:host ::ng-deep .ev__btn-calendar.p-button.p-button-text {
+  color: #d9a45b !important;
+
+  .p-button-label,
+  .p-button-icon {
+    color: inherit !important;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: #f6f1e9 !important;
+    background: rgba(217, 164, 91, 0.12) !important;
+
+    .p-button-label,
+    .p-button-icon {
+      color: #f6f1e9 !important;
+    }
+  }
+}
+
 .empty {
   color: var(--vgc-text-muted);
   text-align: center;

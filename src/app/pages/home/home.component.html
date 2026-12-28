@@ -86,6 +86,44 @@
     </div>
   </section>
 
+  @if (latestPosts().length > 0) {
+    <section class="vgc-section vgc-band--dark latest-updates" data-testid="latest-updates">
+      <div class="vgc-container">
+        <span class="vgc-eyebrow">{{ t.updatesEyebrow | localize: lang() }}</span>
+        <h2 class="section-title">{{ t.updatesTitle | localize: lang() }}</h2>
+        <div class="updates-list">
+          @for (post of latestPosts(); track post.id) {
+            <article class="update-card vgc-card">
+              @if (post.imageUrl) {
+                <div class="update-card__media">
+                  <img [src]="post.imageUrl" width="640" height="360" [alt]="post.message ?? ''" loading="lazy" />
+                </div>
+              }
+              <div class="update-card__body">
+                <time class="update-card__date" [attr.datetime]="post.createdTime">
+                  {{ formatPostDate(post.createdTime) }}
+                </time>
+                @if (post.message) {
+                  <p class="update-card__message">{{ post.message }}</p>
+                }
+                @if (post.permalinkUrl) {
+                  <a
+                    class="link-arrow update-card__link"
+                    [href]="post.permalinkUrl"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {{ t.updatesOnFb | localize: lang() }} →
+                  </a>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      </div>
+    </section>
+  }
+
   <section class="vgc-section vgc-band--raised upcoming">
     <div class="vgc-container">
       <div class="section-head section-head--row">
