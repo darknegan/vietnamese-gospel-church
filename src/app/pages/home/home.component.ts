@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { NgOptimizedImage } from '@angular/common';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs';
 import { RouterLink } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { LanguageService } from '../../core/language.service';
@@ -10,6 +12,7 @@ import { VisitCtaComponent } from '../../shared/visit-cta.component';
 import { WHAT_TO_EXPECT } from './home.data';
 import { MINISTRIES } from '../ministries/ministries.data';
 import { EVENT_GROUPS, EventCategory, eventCategoryLabel } from '../events/events.data';
+import { FacebookFeedService, FacebookPost } from '../../core/facebook-feed.service';
 
 @Component({
   selector: 'app-home',
@@ -20,7 +23,20 @@ import { EVENT_GROUPS, EventCategory, eventCategoryLabel } from '../events/event
 })
 export class HomeComponent {
   private readonly languageService = inject(LanguageService);
+  private readonly facebookFeed = inject(FacebookFeedService);
   readonly lang = this.languageService.lang;
+
+  readonly latestPosts = toSignal(
+    this.facebookFeed
+      .getPosts()
+      .pipe(map((res) => (res.items.length > 0 ? [...res.items] : ([] as FacebookPost[])))),
+    { initialValue: [] as FacebookPost[] },
+  );
+
+  formatPostDate(iso: string): string {
+    const locale = this.lang() === 'vi' ? 'vi-VN' : 'en-US';
+    return new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date(iso));
+  }
   readonly heroImage = HERO_WORSHIP;
   readonly logoLight = LOGO_LIGHT;
   readonly bentoTiles: readonly {
@@ -95,5 +111,8 @@ export class HomeComponent {
     evTitle: { en: 'Gather with us this week', vi: 'Cùng nhóm trong tuần này' } as Localized,
     evAll: { en: 'Full calendar', vi: 'Lịch đầy đủ' } as Localized,
     evDetails: { en: 'Details', vi: 'Chi tiết' } as Localized,
+    updatesEyebrow: { en: 'Latest updates', vi: 'Tin tức mới nhất' } as Localized,
+    updatesTitle: { en: 'From our Facebook page', vi: 'Từ trang Facebook của hội thánh' } as Localized,
+    updatesOnFb: { en: 'View on Facebook', vi: 'Xem trên Facebook' } as Localized,
   };
 }

@@ -6,7 +6,7 @@
     "start": "node --use-system-ca ./node_modules/@angular/cli/bin/ng.js serve",
     "build": "node --use-system-ca ./node_modules/@angular/cli/bin/ng.js build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test",
+    "test": "ng test && vitest run -c vitest.worker.config.ts",
     "preview:worker": "npm run build && node --use-system-ca ./node_modules/wrangler/bin/wrangler.js dev",
     "deploy": "npm run build && node --use-system-ca ./node_modules/wrangler/bin/wrangler.js deploy",
     "wrangler:login": "node --use-system-ca ./node_modules/wrangler/bin/wrangler.js login",

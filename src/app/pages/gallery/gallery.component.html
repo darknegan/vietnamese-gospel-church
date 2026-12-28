@@ -8,7 +8,7 @@
 <section class="vgc-section vgc-band--dark">
   <div class="vgc-container">
     <div class="mosaic">
-      @for (img of featured; track img.src; let i = $index) {
+      @for (img of featured(); track img.src; let i = $index) {
         <figure class="mosaic__tile" [class.mosaic__tile--hero]="i === 0">
           <img [ngSrc]="img.src" width="800" height="600" sizes="(max-width: 768px) 100vw, 50vw" [alt]="img.alt" />
         </figure>
@@ -17,11 +17,12 @@
   </div>
 </section>
 
+@if (grid().length > 0) {
 <section class="vgc-section vgc-band--raised gallery-more">
   <div class="vgc-container">
     <h2 class="section-title gallery-more__title">{{ t.moreTitle | localize: lang() }}</h2>
     <div class="more-grid">
-      @for (img of grid; track img.src; let i = $index) {
+      @for (img of grid(); track img.src; let i = $index) {
         <figure class="more-grid__item" [class.more-grid__item--tall]="i === 0 || i === 5">
           <img [ngSrc]="img.src" width="600" height="450" sizes="(max-width: 700px) 50vw, 33vw" [alt]="img.alt" />
         </figure>
@@ -29,5 +30,6 @@
     </div>
   </div>
 </section>
+}
 
 <app-visit-cta />

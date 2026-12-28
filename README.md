@@ -43,8 +43,39 @@ npm run build    # production build
 ## Deploy to Cloudflare Workers
 
 This site is configured as a static-assets Worker with SPA routing
-(`wrangler.jsonc`). Angular client routes are served via
-`not_found_handling: single-page-application`.
+(`wrangler.jsonc`). A TypeScript Worker (`worker/index.ts`) runs first for
+`/api/*`; all other routes and static files are served from the Angular build via
+`env.ASSETS.fetch(request)` with `not_found_handling: single-page-application`.
+
+### Facebook Page posts & photos (optional)
+
+The Worker can sync **posts** and **photos** from your church Facebook Page
+(Meta Graph API v27.0), mirror images into R2, and cache JSON in KV. Until this is
+configured, the site uses static gallery photos and hides the Home “Latest
+Updates” section — no errors and no empty placeholders.
+
+1. Create a **KV namespace** (e.g. `vgc-fb-cache`) in the Cloudflare dashboard.
+2. Create an **R2 bucket** (e.g. `vgc-fb-media`).
+3. Uncomment and fill in the `kv_namespaces` and `r2_buckets` blocks in
+   `wrangler.jsonc` with your namespace id and bucket name.
+4. Set secrets (never commit tokens):
+
+   ```bash
+   npx wrangler secret put FB_PAGE_TOKEN   # Page access token with pages_read_engagement, etc.
+   npx wrangler secret put FB_PAGE_ID      # Numeric Page ID
+   ```
+
+5. Deploy (`npm run deploy`). A cron trigger (`0 */3 * * *`) refreshes the cache
+   every three hours.
+
+Read-only endpoints:
+
+- `GET /api/facebook/posts`
+- `GET /api/facebook/photos`
+- `GET /api/facebook/media/:key` (mirrored images)
+
+When KV/R2 or secrets are missing, list endpoints return
+`{ "configured": false, "items": [] }` with HTTP 200.
 
 ### Permanent deployment (recommended)
 

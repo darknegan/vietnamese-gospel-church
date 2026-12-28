@@ -70,7 +70,13 @@
                 <p class="ev__desc">{{ ev.description | localize: lang() }}</p>
                 <div class="ev__btns">
                   <p-button size="small" [label]="t.rsvp | localize: lang()" />
-                  <p-button size="small" [text]="true" icon="pi pi-calendar-plus" [label]="t.addCalendar | localize: lang()" />
+                  <p-button
+                    size="small"
+                    [text]="true"
+                    styleClass="ev__btn-calendar"
+                    icon="pi pi-calendar-plus"
+                    [label]="t.addCalendar | localize: lang()"
+                  />
                 </div>
               </div>
             </article>
