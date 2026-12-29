@@ -7,8 +7,6 @@ export const WORKERS_FREE_EXTERNAL_SUBREQUEST_LIMIT = 50;
  */
 export const SYNC_EXTERNAL_SUBREQUEST_BUDGET = 45;
 
-export const MAX_MIRROR_FAIL_ATTEMPTS = 3;
-
 export type ExternalFetchFn = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 
 export class ExternalRequestBudget {

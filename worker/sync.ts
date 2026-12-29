@@ -2,7 +2,6 @@ import type { Env } from './env';
 import { KV_MIRROR_STATS_KEY, KV_PHOTOS_KEY, KV_POSTS_KEY } from './env';
 import {
   ExternalRequestBudget,
-  MAX_MIRROR_FAIL_ATTEMPTS,
   SYNC_EXTERNAL_SUBREQUEST_BUDGET,
   wrapExternalFetch,
 } from './budget';
@@ -10,12 +9,13 @@ import { fetchNormalizedPhotos, fetchNormalizedPosts, MetaApiError } from './fac
 import {
   type FetchImageFn,
   type MediaEntityKind,
+  type MirrorImageResult,
   mediaKeyForEntity,
   mirrorImageForEntity,
   mirroredPathFromItem,
 } from './mirror';
 import type { NormalizedPhoto, NormalizedPost, SnapshotPayload } from './types';
-import { isAllowedFbCdnUrl, isValidPageId } from './security';
+import { isValidPageId } from './security';
 
 export function isFacebookConfigured(env: Env): boolean {
   return Boolean(env.FB_PAGE_TOKEN && env.FB_PAGE_ID && env.FB_CACHE && env.FB_MEDIA);
@@ -25,8 +25,148 @@ interface MirrorStatsPayload {
   failures: Record<string, number>;
 }
 
+interface MirrorRunSummary {
+  mirrored: number;
+  reused: number;
+  deferred: number;
+  failed: number;
+}
+
+type MirrorWorkItem =
+  | { kind: 'post'; post: NormalizedPost; cdnUrl: string; statsKey: string; failCount: number }
+  | { kind: 'photo'; photo: NormalizedPhoto; cdnUrl: string; statsKey: string; failCount: number };
+
+function emptySummary(): MirrorRunSummary {
+  return { mirrored: 0, reused: 0, deferred: 0, failed: 0 };
+}
+
 function entityStatsKey(kind: MediaEntityKind, entityId: string): string {
   return `${kind}:${entityId}`;
+}
+
+function pickMirroredUrl(
+  kind: MediaEntityKind,
+  entityId: string,
+  previous: NormalizedPost | NormalizedPhoto | undefined,
+): string | undefined {
+  if (!previous || previous.id !== entityId) {
+    return undefined;
+  }
+  const prevPath = mirroredPathFromItem(previous.imageUrl);
+  if (!prevPath) {
+    return undefined;
+  }
+  const expectedKey = mediaKeyForEntity(kind, entityId);
+  const prevKey = prevPath.slice('/api/facebook/media/'.length);
+  if (expectedKey && prevKey === expectedKey) {
+    return prevPath;
+  }
+  return undefined;
+}
+
+function applyMirrorResult(
+  summary: MirrorRunSummary,
+  result: MirrorImageResult,
+): string | undefined {
+  switch (result.status) {
+    case 'mirrored':
+      summary.mirrored += 1;
+      return result.path;
+    case 'existing':
+      summary.reused += 1;
+      return result.path;
+    case 'deferred':
+      summary.deferred += 1;
+      return undefined;
+    case 'failed':
+      summary.failed += 1;
+      return undefined;
+  }
+}
+
+function interleaveByFailurePriority(
+  posts: NormalizedPost[],
+  photos: NormalizedPhoto[],
+  failCounts: Record<string, number>,
+): MirrorWorkItem[] {
+  const all: MirrorWorkItem[] = [];
+
+  for (const post of posts) {
+    if (!post.imageUrl) {
+      continue;
+    }
+    const statsKey = entityStatsKey('post', post.id);
+    all.push({
+      kind: 'post',
+      post,
+      cdnUrl: post.imageUrl,
+      statsKey,
+      failCount: failCounts[statsKey] ?? 0,
+    });
+  }
+
+  for (const photo of photos) {
+    const statsKey = entityStatsKey('photo', photo.id);
+    all.push({
+      kind: 'photo',
+      photo,
+      cdnUrl: photo.imageUrl,
+      statsKey,
+      failCount: failCounts[statsKey] ?? 0,
+    });
+  }
+
+  const byFailCount = new Map<number, MirrorWorkItem[]>();
+  for (const item of all) {
+    const list = byFailCount.get(item.failCount) ?? [];
+    list.push(item);
+    byFailCount.set(item.failCount, list);
+  }
+
+  const merged: MirrorWorkItem[] = [];
+  for (const failCount of [...byFailCount.keys()].sort((a, b) => a - b)) {
+    const group = byFailCount.get(failCount)!;
+    const postGroup = group.filter(
+      (g): g is Extract<MirrorWorkItem, { kind: 'post' }> => g.kind === 'post',
+    );
+    const photoGroup = group.filter(
+      (g): g is Extract<MirrorWorkItem, { kind: 'photo' }> => g.kind === 'photo',
+    );
+    let pi = 0;
+    let hi = 0;
+    while (pi < postGroup.length || hi < photoGroup.length) {
+      if (pi < postGroup.length) {
+        merged.push(postGroup[pi]);
+        pi += 1;
+      }
+      if (hi < photoGroup.length) {
+        merged.push(photoGroup[hi]);
+        hi += 1;
+      }
+    }
+  }
+  return merged;
+}
+
+function pruneFailureStats(
+  failCounts: Record<string, number>,
+  activePosts: NormalizedPost[],
+  activePhotos: NormalizedPhoto[],
+): void {
+  const active = new Set<string>();
+  for (const post of activePosts) {
+    if (post.imageUrl) {
+      active.add(entityStatsKey('post', post.id));
+    }
+  }
+  for (const photo of activePhotos) {
+    active.add(entityStatsKey('photo', photo.id));
+  }
+  for (const key of Object.keys(failCounts)) {
+    if (!active.has(key)) {
+      delete failCounts[key];
+    }
+  }
 }
 
 async function readMirrorStats(kv: KVNamespace): Promise<MirrorStatsPayload> {
@@ -52,207 +192,93 @@ async function writeMirrorStatsIfChanged(
   await kv.put(KV_MIRROR_STATS_KEY, JSON.stringify(next));
 }
 
-type MirrorQueueItem =
-  | { kind: 'post'; item: NormalizedPost; cdnUrl: string }
-  | { kind: 'photo'; item: NormalizedPhoto; cdnUrl: string };
-
-function pickMirroredUrl(
-  kind: MediaEntityKind,
-  entityId: string,
-  previous: NormalizedPost | NormalizedPhoto | undefined,
-): string | undefined {
-  if (!previous || previous.id !== entityId) {
-    return undefined;
-  }
-  const prevPath = mirroredPathFromItem(previous.imageUrl);
-  if (!prevPath) {
-    return undefined;
-  }
-  const expectedKey = mediaKeyForEntity(kind, entityId);
-  const prevKey = prevPath.slice('/api/facebook/media/'.length);
-  if (expectedKey && prevKey === expectedKey) {
-    return prevPath;
-  }
-  return undefined;
-}
-
-async function resolvePostImage(
-  post: NormalizedPost,
-  bucket: R2Bucket,
+async function buildMirroredSnapshots(
+  rawPosts: NormalizedPost[],
+  rawPhotos: NormalizedPhoto[],
+  env: Env,
   budget: ExternalRequestBudget,
   fetchImage: FetchImageFn | undefined,
-  failCounts: Record<string, number>,
-  previous: NormalizedPost | undefined,
-): Promise<NormalizedPost> {
-  if (!post.imageUrl) {
-    return post;
-  }
-
-  const reused = pickMirroredUrl('post', post.id, previous);
-  if (reused) {
-    return { ...post, imageUrl: reused };
-  }
-
-  const statsKey = entityStatsKey('post', post.id);
-  const failCount = failCounts[statsKey] ?? 0;
-  const skipFetch = failCount >= MAX_MIRROR_FAIL_ATTEMPTS;
-
-  const result = await mirrorImageForEntity('post', post.id, post.imageUrl, bucket, {
-    fetchImage,
-    budget,
-    skipFetch,
-  });
-
-  switch (result.status) {
-    case 'mirrored':
-    case 'existing':
-      delete failCounts[statsKey];
-      return { ...post, imageUrl: result.path };
-    case 'deferred':
-      if (reused) {
-        return { ...post, imageUrl: reused };
-      }
-      console.warn(`facebook-sync: mirror deferred entity=post:${post.id} reason=${result.reason}`);
-      return { ...post, imageUrl: undefined };
-    case 'failed':
-      failCounts[statsKey] = failCount + 1;
-      console.warn(`facebook-sync: mirror failed entity=post:${post.id} reason=${result.reason}`);
-      if (reused) {
-        return { ...post, imageUrl: reused };
-      }
-      return { ...post, imageUrl: undefined };
-  }
-}
-
-async function resolvePhotoImage(
-  photo: NormalizedPhoto,
-  bucket: R2Bucket,
-  budget: ExternalRequestBudget,
-  fetchImage: FetchImageFn | undefined,
-  failCounts: Record<string, number>,
-  previous: NormalizedPhoto | undefined,
-): Promise<NormalizedPhoto | null> {
-  const reused = pickMirroredUrl('photo', photo.id, previous);
-
-  const statsKey = entityStatsKey('photo', photo.id);
-  const failCount = failCounts[statsKey] ?? 0;
-  const skipFetch = failCount >= MAX_MIRROR_FAIL_ATTEMPTS;
-
-  const result = await mirrorImageForEntity('photo', photo.id, photo.imageUrl, bucket, {
-    fetchImage,
-    budget,
-    skipFetch,
-  });
-
-  switch (result.status) {
-    case 'mirrored':
-    case 'existing':
-      delete failCounts[statsKey];
-      return { ...photo, imageUrl: result.path };
-    case 'deferred':
-      if (reused) {
-        return { ...photo, imageUrl: reused };
-      }
-      console.warn(
-        `facebook-sync: mirror deferred entity=photo:${photo.id} reason=${result.reason}`,
-      );
-      return { ...photo, imageUrl: photo.imageUrl };
-    case 'failed':
-      failCounts[statsKey] = failCount + 1;
-      console.warn(`facebook-sync: mirror failed entity=photo:${photo.id} reason=${result.reason}`);
-      if (reused) {
-        return { ...photo, imageUrl: reused };
-      }
-      return { ...photo, imageUrl: photo.imageUrl };
-  }
-}
-
-function buildMirrorQueue(
-  posts: NormalizedPost[],
-  photos: NormalizedPhoto[],
   failCounts: Record<string, number>,
   prevPosts: Map<string, NormalizedPost>,
   prevPhotos: Map<string, NormalizedPhoto>,
-): MirrorQueueItem[] {
-  const queue: MirrorQueueItem[] = [];
+): Promise<{ posts: NormalizedPost[]; photos: NormalizedPhoto[]; summary: MirrorRunSummary }> {
+  const bucket = env.FB_MEDIA!;
+  const summary = emptySummary();
+  const postOut = new Map<string, NormalizedPost>();
+  const photoOut = new Map<string, NormalizedPhoto>();
 
-  const needsMirror = (
-    kind: MediaEntityKind,
-    id: string,
-    cdnUrl: string,
-    prev?: { imageUrl?: string },
-  ) => {
-    if (mirroredPathFromItem(prev?.imageUrl)) {
-      return false;
-    }
-    const statsKey = entityStatsKey(kind, id);
-    if ((failCounts[statsKey] ?? 0) >= MAX_MIRROR_FAIL_ATTEMPTS) {
-      return false;
-    }
-    return isAllowedFbCdnUrl(cdnUrl);
-  };
-
-  for (const post of posts) {
+  for (const post of rawPosts) {
     if (!post.imageUrl) {
+      postOut.set(post.id, post);
       continue;
     }
-    if (!needsMirror('post', post.id, post.imageUrl, prevPosts.get(post.id))) {
+    const fromSnapshot = pickMirroredUrl('post', post.id, prevPosts.get(post.id));
+    if (fromSnapshot) {
+      summary.reused += 1;
+      postOut.set(post.id, { ...post, imageUrl: fromSnapshot });
+    }
+  }
+
+  for (const photo of rawPhotos) {
+    const fromSnapshot = pickMirroredUrl('photo', photo.id, prevPhotos.get(photo.id));
+    if (fromSnapshot) {
+      summary.reused += 1;
+      photoOut.set(photo.id, { ...photo, imageUrl: fromSnapshot });
+    }
+  }
+
+  const work = interleaveByFailurePriority(
+    rawPosts.filter((p) => p.imageUrl && !postOut.has(p.id)),
+    rawPhotos.filter((p) => !photoOut.has(p.id)),
+    failCounts,
+  );
+
+  for (const item of work) {
+    if (item.kind === 'post') {
+      const result = await mirrorImageForEntity('post', item.post.id, item.cdnUrl, bucket, {
+        fetchImage,
+        budget,
+      });
+      const path = applyMirrorResult(summary, result);
+      if (path) {
+        delete failCounts[item.statsKey];
+        postOut.set(item.post.id, { ...item.post, imageUrl: path });
+      } else if (result.status === 'failed' && result.reason !== 'allowlist') {
+        failCounts[item.statsKey] = (failCounts[item.statsKey] ?? 0) + 1;
+      }
+    } else {
+      const result = await mirrorImageForEntity('photo', item.photo.id, item.cdnUrl, bucket, {
+        fetchImage,
+        budget,
+      });
+      const path = applyMirrorResult(summary, result);
+      if (path) {
+        delete failCounts[item.statsKey];
+        photoOut.set(item.photo.id, { ...item.photo, imageUrl: path });
+      } else if (result.status === 'failed' && result.reason !== 'allowlist') {
+        failCounts[item.statsKey] = (failCounts[item.statsKey] ?? 0) + 1;
+      }
+    }
+  }
+
+  for (const post of rawPosts) {
+    if (postOut.has(post.id)) {
       continue;
     }
-    queue.push({ kind: 'post', item: post, cdnUrl: post.imageUrl });
-  }
-  for (const photo of photos) {
-    if (!needsMirror('photo', photo.id, photo.imageUrl, prevPhotos.get(photo.id))) {
+    if (!post.imageUrl) {
+      postOut.set(post.id, post);
       continue;
     }
-    queue.push({ kind: 'photo', item: photo, cdnUrl: photo.imageUrl });
+    postOut.set(post.id, { ...post, imageUrl: undefined });
   }
 
-  return queue;
-}
-
-async function rewritePostImages(
-  posts: NormalizedPost[],
-  env: Env,
-  budget: ExternalRequestBudget,
-  fetchImage: FetchImageFn | undefined,
-  failCounts: Record<string, number>,
-  prevPosts: Map<string, NormalizedPost>,
-): Promise<NormalizedPost[]> {
-  const bucket = env.FB_MEDIA!;
-  const out: NormalizedPost[] = [];
-  for (const post of posts) {
-    out.push(
-      await resolvePostImage(post, bucket, budget, fetchImage, failCounts, prevPosts.get(post.id)),
-    );
-  }
-  return out;
-}
-
-async function rewritePhotoImages(
-  photos: NormalizedPhoto[],
-  env: Env,
-  budget: ExternalRequestBudget,
-  fetchImage: FetchImageFn | undefined,
-  failCounts: Record<string, number>,
-  prevPhotos: Map<string, NormalizedPhoto>,
-): Promise<NormalizedPhoto[]> {
-  const bucket = env.FB_MEDIA!;
-  const out: NormalizedPhoto[] = [];
-  for (const photo of photos) {
-    const resolved = await resolvePhotoImage(
-      photo,
-      bucket,
-      budget,
-      fetchImage,
-      failCounts,
-      prevPhotos.get(photo.id),
-    );
-    if (resolved) {
-      out.push(resolved);
-    }
-  }
-  return out;
+  return {
+    posts: rawPosts.map((p) => postOut.get(p.id)!),
+    photos: rawPhotos
+      .map((p) => photoOut.get(p.id))
+      .filter((p): p is NormalizedPhoto => p !== undefined),
+    summary,
+  };
 }
 
 async function readSnapshot<T>(kv: KVNamespace, key: string): Promise<SnapshotPayload<T> | null> {
@@ -307,28 +333,21 @@ export async function syncFacebookContent(
       fetchNormalizedPhotos(pageId, token, externalFetch),
     ]);
 
-    const queue = buildMirrorQueue(rawPosts, rawPhotos, failCounts, prevPosts, prevPhotos);
-    if (budget.remaining === 0 && queue.length > 0) {
-      console.warn(
-        `facebook-sync: graph fetch used full external budget; ${queue.length} images deferred`,
-      );
-    }
+    pruneFailureStats(failCounts, rawPosts, rawPhotos);
 
-    const posts = await rewritePostImages(
+    const { posts, photos, summary } = await buildMirroredSnapshots(
       rawPosts,
-      env,
-      budget,
-      fetchImage,
-      failCounts,
-      prevPosts,
-    );
-    const photos = await rewritePhotoImages(
       rawPhotos,
       env,
       budget,
       fetchImage,
       failCounts,
+      prevPosts,
       prevPhotos,
+    );
+
+    console.warn(
+      `facebook-sync: summary mirrored=${summary.mirrored} reused=${summary.reused} deferred=${summary.deferred} failed=${summary.failed}`,
     );
 
     await Promise.all([
@@ -351,14 +370,33 @@ export async function readPostsSnapshot(env: Env): Promise<SnapshotPayload<Norma
   return readSnapshot<NormalizedPost>(env.FB_CACHE, KV_POSTS_KEY);
 }
 
-export async function readPhotosSnapshot(env: Env): Promise<SnapshotPayload<NormalizedPhoto> | null> {
+export async function readPhotosSnapshot(
+  env: Env,
+): Promise<SnapshotPayload<NormalizedPhoto> | null> {
   if (!env.FB_CACHE) {
     return null;
   }
   return readSnapshot<NormalizedPhoto>(env.FB_CACHE, KV_PHOTOS_KEY);
 }
 
-/** Exported for tests: max new CDN image downloads per cron invocation after Graph paging. */
+/** Max new CDN image downloads per cron invocation after Graph paging (tests). */
 export function maxImageDownloadsPerSync(graphPagesFetched: number): number {
   return Math.max(0, SYNC_EXTERNAL_SUBREQUEST_BUDGET - graphPagesFetched);
+}
+
+export function snapshotHasOnlyMirroredImageUrls(
+  posts: NormalizedPost[],
+  photos: NormalizedPhoto[],
+): boolean {
+  for (const post of posts) {
+    if (post.imageUrl && !mirroredPathFromItem(post.imageUrl)) {
+      return false;
+    }
+  }
+  for (const photo of photos) {
+    if (!mirroredPathFromItem(photo.imageUrl)) {
+      return false;
+    }
+  }
+  return true;
 }

@@ -13,11 +13,6 @@ export const KV_MIRROR_STATS_KEY = 'facebook:mirror-stats';
 export const GRAPH_API_VERSION = 'v27.0';
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 
-export const ALLOWED_IMAGE_TYPES = new Set([
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-  'image/gif',
-]);
+export const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
 
 export const MEDIA_KEY_REGEX = /^[a-zA-Z0-9._-]{1,128}$/;

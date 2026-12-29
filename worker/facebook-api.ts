@@ -45,6 +45,19 @@ export class MetaApiError extends Error {
   }
 }
 
+const GRAPH_FETCH_INIT: RequestInit = {
+  redirect: 'manual',
+};
+
+function assertGraphResponse(response: Response): void {
+  if (response.status >= 300 && response.status < 400) {
+    throw new MetaApiError(response.status);
+  }
+  if (!response.ok) {
+    throw new MetaApiError(response.status);
+  }
+}
+
 async function graphGet<T>(
   path: string,
   token: string,
@@ -52,21 +65,19 @@ async function graphGet<T>(
 ): Promise<T> {
   const url = `https://graph.facebook.com/${GRAPH_API_VERSION}${path}`;
   const response = await fetchImpl(url, {
+    ...GRAPH_FETCH_INIT,
     headers: { Authorization: `Bearer ${token}` },
   });
-  if (!response.ok) {
-    throw new MetaApiError(response.status);
-  }
+  assertGraphResponse(response);
   return (await response.json()) as T;
 }
 
 async function graphGetUrl<T>(url: string, token: string, fetchImpl: typeof fetch): Promise<T> {
   const response = await fetchImpl(url, {
+    ...GRAPH_FETCH_INIT,
     headers: { Authorization: `Bearer ${token}` },
   });
-  if (!response.ok) {
-    throw new MetaApiError(response.status);
-  }
+  assertGraphResponse(response);
   return (await response.json()) as T;
 }
 
@@ -77,8 +88,7 @@ async function graphGetAllPages<T>(
   maxPages = 5,
 ): Promise<T[]> {
   const items: T[] = [];
-  let nextUrl: string | undefined =
-    `https://graph.facebook.com/${GRAPH_API_VERSION}${initialPath}`;
+  let nextUrl: string | undefined = `https://graph.facebook.com/${GRAPH_API_VERSION}${initialPath}`;
   let pages = 0;
   while (nextUrl && pages < maxPages) {
     const page: GraphListResponse<T> = await graphGetUrl<GraphListResponse<T>>(
@@ -166,10 +176,9 @@ export async function fetchNormalizedPosts(
   pageId: string,
   token: string,
   fetchImpl: typeof fetch = fetch,
-  maxPages = GRAPH_MAX_PAGES,
 ): Promise<NormalizedPost[]> {
   const path = `/${pageId}/posts?fields=${encodeURIComponent(POST_FIELDS)}&limit=${GRAPH_POST_PAGE_LIMIT}`;
-  const raw = await graphGetAllPages<RawPost>(path, token, fetchImpl, maxPages);
+  const raw = await graphGetAllPages<RawPost>(path, token, fetchImpl, GRAPH_MAX_PAGES);
   return raw.map(normalizePost).filter((p): p is NormalizedPost => p !== null);
 }
 
@@ -177,9 +186,8 @@ export async function fetchNormalizedPhotos(
   pageId: string,
   token: string,
   fetchImpl: typeof fetch = fetch,
-  maxPages = GRAPH_MAX_PAGES,
 ): Promise<NormalizedPhoto[]> {
   const path = `/${pageId}/photos?fields=${encodeURIComponent(PHOTO_FIELDS)}&limit=${GRAPH_PHOTO_PAGE_LIMIT}&type=uploaded`;
-  const raw = await graphGetAllPages<RawPhoto>(path, token, fetchImpl, maxPages);
+  const raw = await graphGetAllPages<RawPhoto>(path, token, fetchImpl, GRAPH_MAX_PAGES);
   return raw.map(normalizePhoto).filter((p): p is NormalizedPhoto => p !== null);
 }

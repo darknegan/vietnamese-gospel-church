@@ -2,15 +2,6 @@ import { ALLOWED_IMAGE_TYPES, MAX_IMAGE_BYTES, MEDIA_KEY_REGEX } from './env';
 import type { ExternalRequestBudget } from './budget';
 import { isAllowedFbCdnUrl, safeContentType } from './security';
 
-export async function hashUrl(url: string): Promise<string> {
-  const data = new TextEncoder().encode(url);
-  const digest = await crypto.subtle.digest('SHA-256', data);
-  const bytes = new Uint8Array(digest);
-  return Array.from(bytes)
-    .map((b) => b.toString(16).padStart(2, '0'))
-    .join('');
-}
-
 export type MediaEntityKind = 'post' | 'photo';
 
 /** Stable R2 object key from a Facebook post or photo id (CDN query strings may change). */
@@ -37,8 +28,17 @@ export function mirroredPathFromItem(imageUrl: string | undefined): string | und
 
 export type FetchImageFn = (url: string) => Promise<Response>;
 
-const defaultFetchImage: FetchImageFn = (url) =>
-  fetch(url, { redirect: 'error', cf: { cacheEverything: true } });
+/** workerd supports only `follow` and `manual` for redirect; use manual and reject 3xx. */
+export const CDN_IMAGE_FETCH_INIT: RequestInit = {
+  redirect: 'manual',
+  cf: { cacheEverything: true },
+};
+
+const defaultFetchImage: FetchImageFn = (url) => fetch(url, CDN_IMAGE_FETCH_INIT);
+
+function isRedirectStatus(status: number): boolean {
+  return status >= 300 && status < 400;
+}
 
 export async function fetchAllowedImage(
   url: string,
@@ -53,7 +53,7 @@ export async function fetchAllowedImage(
   } catch {
     return null;
   }
-  if (!response.ok) {
+  if (isRedirectStatus(response.status) || !response.ok) {
     return null;
   }
   const contentType = safeContentType(response.headers.get('Content-Type'));
@@ -70,8 +70,8 @@ export async function fetchAllowedImage(
 export type MirrorImageResult =
   | { status: 'mirrored'; path: string }
   | { status: 'existing'; path: string }
-  | { status: 'deferred'; reason: 'budget' | 'skipped_failures' }
-  | { status: 'failed'; reason: 'fetch' | 'invalid_key' };
+  | { status: 'deferred'; reason: 'budget' }
+  | { status: 'failed'; reason: 'fetch' | 'invalid_key' | 'allowlist' | 'r2' };
 
 export async function mirrorImageForEntity(
   kind: MediaEntityKind,
@@ -81,7 +81,6 @@ export async function mirrorImageForEntity(
   options: {
     fetchImage?: FetchImageFn;
     budget?: ExternalRequestBudget;
-    skipFetch?: boolean;
   } = {},
 ): Promise<MirrorImageResult> {
   const key = mediaKeyForEntity(kind, entityId);
@@ -90,71 +89,41 @@ export async function mirrorImageForEntity(
   }
   const path = mediaPathForKey(key);
 
-  const head = await bucket.head(key);
+  let head: R2Object | null;
+  try {
+    head = await bucket.head(key);
+  } catch {
+    return { status: 'failed', reason: 'r2' };
+  }
   if (head) {
     return { status: 'existing', path };
   }
 
-  if (options.skipFetch) {
-    return { status: 'deferred', reason: 'skipped_failures' };
+  if (!isAllowedFbCdnUrl(imageUrl)) {
+    return { status: 'failed', reason: 'allowlist' };
   }
 
-  if (options.budget && options.budget.remaining < 1) {
-    return { status: 'deferred', reason: 'budget' };
+  if (options.budget) {
+    if (options.budget.remaining < 1) {
+      return { status: 'deferred', reason: 'budget' };
+    }
+    if (!options.budget.tryConsume(1)) {
+      return { status: 'deferred', reason: 'budget' };
+    }
   }
 
   const fetchImage = options.fetchImage ?? defaultFetchImage;
-  const wrappedFetch: FetchImageFn = async (url) => {
-    if (options.budget && !options.budget.tryConsume(1)) {
-      throw new BudgetMirrorError();
-    }
-    return fetchImage(url);
-  };
-
-  let fetched: { bytes: ArrayBuffer; contentType: string } | null;
-  try {
-    fetched = await fetchAllowedImage(imageUrl, wrappedFetch);
-  } catch (err) {
-    if (err instanceof BudgetMirrorError) {
-      return { status: 'deferred', reason: 'budget' };
-    }
-    return { status: 'failed', reason: 'fetch' };
-  }
-
-  if (!fetched) {
-    return { status: 'failed', reason: 'fetch' };
-  }
-
-  await bucket.put(key, fetched.bytes, {
-    httpMetadata: { contentType: fetched.contentType },
-  });
-  return { status: 'mirrored', path };
-}
-
-class BudgetMirrorError extends Error {
-  constructor() {
-    super('budget');
-    this.name = 'BudgetMirrorError';
-  }
-}
-
-/** @deprecated Use mirrorImageForEntity for stable entity keys. */
-export async function mirrorImageToR2(
-  imageUrl: string,
-  bucket: R2Bucket,
-  fetchImage?: FetchImageFn,
-): Promise<string | undefined> {
-  const key = await hashUrl(imageUrl);
-  const head = await bucket.head(key);
-  if (head) {
-    return mediaPathForKey(key);
-  }
   const fetched = await fetchAllowedImage(imageUrl, fetchImage);
   if (!fetched) {
-    return undefined;
+    return { status: 'failed', reason: 'fetch' };
   }
-  await bucket.put(key, fetched.bytes, {
-    httpMetadata: { contentType: fetched.contentType },
-  });
-  return mediaPathForKey(key);
+
+  try {
+    await bucket.put(key, fetched.bytes, {
+      httpMetadata: { contentType: fetched.contentType },
+    });
+  } catch {
+    return { status: 'failed', reason: 'r2' };
+  }
+  return { status: 'mirrored', path };
 }

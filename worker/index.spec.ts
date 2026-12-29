@@ -1,20 +1,18 @@
 import { describe, expect, it, vi } from 'vitest';
 import { handleFacebookApi } from './handlers';
 import { isAllowedFbCdnUrl, sanitizeFacebookLink, validateMediaKey } from './security';
-import {
-  ExternalRequestBudget,
-  SYNC_EXTERNAL_SUBREQUEST_BUDGET,
-} from './budget';
-import {
-  fetchAllowedImage,
-  mediaKeyForEntity,
-  mirrorImageForEntity,
-  mirrorImageToR2,
-} from './mirror';
+import { ExternalRequestBudget, SYNC_EXTERNAL_SUBREQUEST_BUDGET } from './budget';
+import { fetchAllowedImage, mediaKeyForEntity, mirrorImageForEntity } from './mirror';
 import { normalizePost } from './facebook-api';
-import { isFacebookConfigured, maxImageDownloadsPerSync, syncFacebookContent } from './sync';
+import {
+  isFacebookConfigured,
+  maxImageDownloadsPerSync,
+  snapshotHasOnlyMirroredImageUrls,
+  syncFacebookContent,
+} from './sync';
 import type { Env } from './env';
-import { KV_POSTS_KEY } from './env';
+import { KV_PHOTOS_KEY, KV_POSTS_KEY } from './env';
+import type { NormalizedPhoto, NormalizedPost } from './types';
 
 function makeEnv(overrides: Partial<Env> = {}): Env {
   return {
@@ -91,10 +89,7 @@ describe('media endpoint', () => {
       FB_CACHE: {} as KVNamespace,
       FB_MEDIA: { get: vi.fn() } as unknown as R2Bucket,
     });
-    const res = await handleFacebookApi(
-      new Request('https://x/api/facebook/media/bad%2Fkey'),
-      env,
-    );
+    const res = await handleFacebookApi(new Request('https://x/api/facebook/media/bad%2Fkey'), env);
     expect(res?.status).toBe(400);
   });
 
@@ -119,10 +114,7 @@ describe('media endpoint', () => {
       FB_CACHE: {} as KVNamespace,
       FB_MEDIA: r2,
     });
-    const res = await handleFacebookApi(
-      new Request('https://x/api/facebook/media/deadbeef'),
-      env,
-    );
+    const res = await handleFacebookApi(new Request('https://x/api/facebook/media/deadbeef'), env);
     expect(res?.status).toBe(200);
     expect(res?.headers.get('X-Content-Type-Options')).toBe('nosniff');
     expect(res?.headers.get('Content-Type')).toBe('image/jpeg');
@@ -144,32 +136,41 @@ describe('SSRF allowlist', () => {
   });
 
   it('rejects non-image content types', async () => {
-    const fetchImage = vi.fn(async () =>
-      new Response('<html>', {
-        status: 200,
-        headers: { 'Content-Type': 'text/html' },
-      }),
+    const fetchImage = vi.fn(
+      async () =>
+        new Response('<html>', {
+          status: 200,
+          headers: { 'Content-Type': 'text/html' },
+        }),
     );
-    const result = await fetchAllowedImage(
-      'https://scontent.xx.fbcdn.net/x.jpg',
-      fetchImage,
-    );
+    const result = await fetchAllowedImage('https://scontent.xx.fbcdn.net/x.jpg', fetchImage);
     expect(result).toBeNull();
+  });
+
+  it('rejects CDN redirect responses without consuming a successful fetch', async () => {
+    const fetchImage = vi.fn(async () => new Response(null, { status: 302 }));
+    const result = await fetchAllowedImage('https://scontent.xx.fbcdn.net/x.jpg', fetchImage);
+    expect(result).toBeNull();
+    expect(fetchImage).toHaveBeenCalledOnce();
   });
 });
 
 describe('permalink sanitization', () => {
   it('keeps allowed facebook links only', () => {
-    expect(normalizePost({
-      id: '1',
-      created_time: '2025-01-01T00:00:00Z',
-      permalink_url: 'https://www.facebook.com/page/posts/1',
-    })?.permalinkUrl).toBe('https://www.facebook.com/page/posts/1');
-    expect(normalizePost({
-      id: '2',
-      created_time: '2025-01-01T00:00:00Z',
-      permalink_url: 'https://evil.example/phish',
-    })?.permalinkUrl).toBeUndefined();
+    expect(
+      normalizePost({
+        id: '1',
+        created_time: '2025-01-01T00:00:00Z',
+        permalink_url: 'https://www.facebook.com/page/posts/1',
+      })?.permalinkUrl,
+    ).toBe('https://www.facebook.com/page/posts/1');
+    expect(
+      normalizePost({
+        id: '2',
+        created_time: '2025-01-01T00:00:00Z',
+        permalink_url: 'https://evil.example/phish',
+      })?.permalinkUrl,
+    ).toBeUndefined();
   });
 
   it('sanitizeFacebookLink drops http and unknown hosts', () => {
@@ -201,27 +202,6 @@ describe('sync retains last good snapshot on Meta API error', () => {
   });
 });
 
-describe('mirrorImageToR2', () => {
-  it('writes mirrored image and returns api path', async () => {
-    const put = vi.fn();
-    const bucket = { head: vi.fn(async () => null), put } as unknown as R2Bucket;
-    const bytes = new Uint8Array([1, 2, 3]);
-    const fetchImage = vi.fn(async () =>
-      new Response(bytes, {
-        status: 200,
-        headers: { 'Content-Type': 'image/png' },
-      }),
-    );
-    const path = await mirrorImageToR2(
-      'https://scontent.xx.fbcdn.net/photo.png',
-      bucket,
-      fetchImage,
-    );
-    expect(path).toMatch(/^\/api\/facebook\/media\/[a-f0-9]{64}$/);
-    expect(put).toHaveBeenCalled();
-  });
-});
-
 describe('mediaKeyForEntity', () => {
   it('uses stable keys compatible with validateMediaKey', () => {
     const key = mediaKeyForEntity('post', '12345_67890');
@@ -231,6 +211,28 @@ describe('mediaKeyForEntity', () => {
 });
 
 describe('mirrorImageForEntity', () => {
+  it('writes mirrored image and returns api path', async () => {
+    const put = vi.fn();
+    const bucket = { head: vi.fn(async () => null), put } as unknown as R2Bucket;
+    const bytes = new Uint8Array([1, 2, 3]);
+    const fetchImage = vi.fn(
+      async () =>
+        new Response(bytes, {
+          status: 200,
+          headers: { 'Content-Type': 'image/png' },
+        }),
+    );
+    const result = await mirrorImageForEntity(
+      'photo',
+      '42',
+      'https://scontent.xx.fbcdn.net/photo.png',
+      bucket,
+      { fetchImage },
+    );
+    expect(result).toEqual({ status: 'mirrored', path: '/api/facebook/media/h.42' });
+    expect(put).toHaveBeenCalled();
+  });
+
   it('reuses R2 object without fetching CDN', async () => {
     const head = vi.fn(async () => ({ size: 10 }));
     const bucket = { head, put: vi.fn() } as unknown as R2Bucket;
@@ -269,6 +271,24 @@ describe('mirrorImageForEntity', () => {
     expect(result).toEqual({ status: 'deferred', reason: 'budget' });
     expect(fetchImage).not.toHaveBeenCalled();
   });
+
+  it('treats R2 head failure as a per-image failure', async () => {
+    const bucket = {
+      head: vi.fn(async () => {
+        throw new Error('r2 down');
+      }),
+      put: vi.fn(),
+    } as unknown as R2Bucket;
+
+    const result = await mirrorImageForEntity(
+      'post',
+      '1',
+      'https://scontent.xx.fbcdn.net/x.jpg',
+      bucket,
+    );
+
+    expect(result).toEqual({ status: 'failed', reason: 'r2' });
+  });
 });
 
 describe('ExternalRequestBudget', () => {
@@ -289,7 +309,6 @@ describe('syncFacebookContent mirroring', () => {
   }
 
   function makeSyncEnv(kvStore: Record<string, unknown>, r2Keys: Set<string>) {
-    const put = vi.fn();
     const kvPut = vi.fn(async (key: string, value: string) => {
       kvStore[key] = JSON.parse(value);
     });
@@ -309,7 +328,14 @@ describe('syncFacebookContent mirroring', () => {
         r2Keys.add(key);
       }),
     } as unknown as R2Bucket;
-    return { kv, r2, kvPut, r2Put: put };
+    return { kv, r2, kvPut };
+  }
+
+  function itemsFromStore(kvStore: Record<string, unknown>) {
+    const posts = (kvStore[KV_POSTS_KEY] as { items: NormalizedPost[] } | undefined)?.items ?? [];
+    const photos =
+      (kvStore[KV_PHOTOS_KEY] as { items: NormalizedPhoto[] } | undefined)?.items ?? [];
+    return { posts, photos };
   }
 
   it('reuses mirrored URLs when CDN signatures change between runs', async () => {
@@ -335,9 +361,7 @@ describe('syncFacebookContent mirroring', () => {
       FB_MEDIA: r2,
     });
 
-    let graphCalls = 0;
     const fetchImpl = vi.fn(async (url: string | URL) => {
-      graphCalls += 1;
       const u = String(url);
       if (u.includes('/posts')) {
         return new Response(
@@ -356,13 +380,130 @@ describe('syncFacebookContent mirroring', () => {
       return new Response(JSON.stringify(graphPage([])), { status: 200 });
     });
     const fetchImage = vi.fn();
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
     await syncFacebookContent(env, fetchImpl, fetchImage);
 
-    const posts = (kvStore[KV_POSTS_KEY] as { items: { imageUrl?: string }[] }).items;
+    const { posts } = itemsFromStore(kvStore);
     expect(posts[0].imageUrl).toBe('/api/facebook/media/p.post1');
     expect(fetchImage).not.toHaveBeenCalled();
-    expect(graphCalls).toBeLessThanOrEqual(SYNC_EXTERNAL_SUBREQUEST_BUDGET);
+    expect(r2.head).not.toHaveBeenCalled();
+    expect(snapshotHasOnlyMirroredImageUrls(posts, [])).toBe(true);
+    warnSpy.mockRestore();
+  });
+
+  it('reuses prior snapshot for photos before R2 head', async () => {
+    const kvStore: Record<string, unknown> = {
+      [KV_PHOTOS_KEY]: {
+        items: [
+          {
+            id: 'ph1',
+            createdTime: '2025-01-01T00:00:00Z',
+            imageUrl: '/api/facebook/media/h.ph1',
+          },
+        ],
+        fetchedAt: '2025-01-01T00:00:00Z',
+      },
+    };
+    const r2Keys = new Set<string>();
+    const { kv, r2 } = makeSyncEnv(kvStore, r2Keys);
+
+    const env = makeEnv({
+      FB_PAGE_TOKEN: 'tok',
+      FB_PAGE_ID: 'page',
+      FB_CACHE: kv,
+      FB_MEDIA: r2,
+    });
+
+    const fetchImpl = vi.fn(async (url: string | URL) => {
+      const u = String(url);
+      if (u.includes('/photos')) {
+        return new Response(
+          JSON.stringify(
+            graphPage([
+              {
+                id: 'ph1',
+                created_time: '2025-01-01T00:00:00Z',
+                images: [{ source: cdn('rotated.jpg?sig=new'), width: 100, height: 100 }],
+              },
+            ]),
+          ),
+          { status: 200 },
+        );
+      }
+      return new Response(JSON.stringify(graphPage([])), { status: 200 });
+    });
+
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await syncFacebookContent(env, fetchImpl);
+
+    const { photos } = itemsFromStore(kvStore);
+    expect(photos).toHaveLength(1);
+    expect(photos[0].imageUrl).toBe('/api/facebook/media/h.ph1');
+    expect(r2.head).not.toHaveBeenCalled();
+  });
+
+  it('never writes external CDN image URLs into KV snapshots', async () => {
+    const kvStore: Record<string, unknown> = {};
+    const r2Keys = new Set<string>();
+    const { kv, r2 } = makeSyncEnv(kvStore, r2Keys);
+
+    const env = makeEnv({
+      FB_PAGE_TOKEN: 'tok',
+      FB_PAGE_ID: 'page',
+      FB_CACHE: kv,
+      FB_MEDIA: r2,
+    });
+
+    const postIds = Array.from({ length: 50 }, (_, i) => `post${i}`);
+    const photoIds = ['ph1', 'ph2'];
+
+    const fetchImpl = vi.fn(async (url: string | URL) => {
+      const u = String(url);
+      if (u.includes('/posts')) {
+        return new Response(
+          JSON.stringify(
+            graphPage(
+              postIds.map((id) => ({
+                id,
+                created_time: '2025-01-01T00:00:00Z',
+                full_picture: cdn(`${id}.jpg`),
+              })),
+            ),
+          ),
+          { status: 200 },
+        );
+      }
+      return new Response(
+        JSON.stringify(
+          graphPage(
+            photoIds.map((id) => ({
+              id,
+              created_time: '2025-01-01T00:00:00Z',
+              images: [{ source: cdn(`${id}.jpg`), width: 10, height: 10 }],
+            })),
+          ),
+        ),
+        { status: 200 },
+      );
+    });
+
+    const fetchImage = vi.fn(
+      async () =>
+        new Response(new Uint8Array([1]), {
+          status: 200,
+          headers: { 'Content-Type': 'image/jpeg' },
+        }),
+    );
+
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await syncFacebookContent(env, fetchImpl, fetchImage);
+
+    const { posts, photos } = itemsFromStore(kvStore);
+    expect(snapshotHasOnlyMirroredImageUrls(posts, photos)).toBe(true);
+    const snapshotJson = JSON.stringify(kvStore);
+    expect(snapshotJson).not.toContain('fbcdn.net');
+    expect(posts.some((p) => !p.imageUrl)).toBe(true);
   });
 
   it('backfills images across multiple runs within the request budget', async () => {
@@ -407,22 +548,92 @@ describe('syncFacebookContent mirroring', () => {
       });
     });
 
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
     await syncFacebookContent(env, fetchImpl, fetchImage);
     fetchesPerRun.push(imageFetches);
-    const run1Mirrored = (
-      kvStore[KV_POSTS_KEY] as { items: { id: string; imageUrl?: string }[] }
-    ).items.filter((p) => p.imageUrl?.startsWith('/api/facebook/media/')).length;
+    const { posts: posts1 } = itemsFromStore(kvStore);
+    const run1Mirrored = posts1.filter((p) =>
+      p.imageUrl?.startsWith('/api/facebook/media/'),
+    ).length;
 
     imageFetches = 0;
     await syncFacebookContent(env, fetchImpl, fetchImage);
     fetchesPerRun.push(imageFetches);
-    const run2Mirrored = (
-      kvStore[KV_POSTS_KEY] as { items: { id: string; imageUrl?: string }[] }
-    ).items.filter((p) => p.imageUrl?.startsWith('/api/facebook/media/')).length;
+    const { posts: posts2, photos: photos2 } = itemsFromStore(kvStore);
+    const run2Mirrored = posts2.filter((p) =>
+      p.imageUrl?.startsWith('/api/facebook/media/'),
+    ).length;
 
     expect(fetchesPerRun[0]).toBeLessThanOrEqual(maxImageDownloadsPerSync(2));
     expect(fetchesPerRun[1]).toBeLessThanOrEqual(maxImageDownloadsPerSync(2));
     expect(run1Mirrored).toBeLessThan(50);
     expect(run2Mirrored).toBe(50);
+    expect(snapshotHasOnlyMirroredImageUrls(posts2, photos2)).toBe(true);
+  });
+
+  it('interleaves post and photo downloads under a shared budget', async () => {
+    const kvStore: Record<string, unknown> = {};
+    const r2Keys = new Set<string>();
+    const { kv, r2 } = makeSyncEnv(kvStore, r2Keys);
+
+    const env = makeEnv({
+      FB_PAGE_TOKEN: 'tok',
+      FB_PAGE_ID: 'page',
+      FB_CACHE: kv,
+      FB_MEDIA: r2,
+    });
+
+    const postIds = Array.from({ length: 30 }, (_, i) => `post${i}`);
+    const photoIds = Array.from({ length: 30 }, (_, i) => `ph${i}`);
+
+    const fetchImpl = vi.fn(async (url: string | URL) => {
+      const u = String(url);
+      if (u.includes('/posts')) {
+        return new Response(
+          JSON.stringify(
+            graphPage(
+              postIds.map((id) => ({
+                id,
+                created_time: '2025-01-01T00:00:00Z',
+                full_picture: cdn(`${id}.jpg`),
+              })),
+            ),
+          ),
+          { status: 200 },
+        );
+      }
+      if (u.includes('/photos')) {
+        return new Response(
+          JSON.stringify(
+            graphPage(
+              photoIds.map((id) => ({
+                id,
+                created_time: '2025-01-01T00:00:00Z',
+                images: [{ source: cdn(`${id}.jpg`), width: 10, height: 10 }],
+              })),
+            ),
+          ),
+          { status: 200 },
+        );
+      }
+      return new Response(JSON.stringify(graphPage([])), { status: 200 });
+    });
+
+    const order: string[] = [];
+    const fetchImage = vi.fn(async (url: string) => {
+      order.push(String(url).includes('post') ? 'post' : 'photo');
+      return new Response(new Uint8Array([1]), {
+        status: 200,
+        headers: { 'Content-Type': 'image/jpeg' },
+      });
+    });
+
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await syncFacebookContent(env, fetchImpl, fetchImage);
+
+    const postDownloads = order.filter((x) => x === 'post').length;
+    const photoDownloads = order.filter((x) => x === 'photo').length;
+    expect(postDownloads).toBeGreaterThan(0);
+    expect(photoDownloads).toBeGreaterThan(0);
   });
 });

@@ -1,11 +1,6 @@
 const FB_CDN_SUFFIXES = ['.fbcdn.net', '.fbsbx.com'] as const;
 
-const ALLOWED_FB_HOSTS = new Set([
-  'facebook.com',
-  'www.facebook.com',
-  'm.facebook.com',
-  'fb.com',
-]);
+const ALLOWED_FB_HOSTS = new Set(['facebook.com', 'www.facebook.com', 'm.facebook.com', 'fb.com']);
 
 export function isValidPageId(pageId: string): boolean {
   return /^[a-zA-Z0-9._-]{1,64}$/.test(pageId);
@@ -28,11 +23,7 @@ export function isAllowedFbCdnUrl(raw: string): boolean {
     return false;
   }
   const host = parsed.hostname.toLowerCase();
-  if (
-    /^\d{1,3}(\.\d{1,3}){3}$/.test(host) ||
-    host === 'localhost' ||
-    host.endsWith('.localhost')
-  ) {
+  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host === 'localhost' || host.endsWith('.localhost')) {
     return false;
   }
   return FB_CDN_SUFFIXES.some((suffix) => host === suffix.slice(1) || host.endsWith(suffix));
