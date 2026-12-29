@@ -13,11 +13,11 @@ export default {
 };
 
 export { handleFacebookApi, handleRequest } from './handlers';
-export { isFacebookConfigured, syncFacebookContent, readPostsSnapshot, readPhotosSnapshot } from './sync';
 export {
-  isAllowedFbCdnUrl,
-  sanitizeFacebookLink,
-  validateMediaKey,
-} from './security';
-export { fetchAllowedImage, mirrorImageToR2, hashUrl } from './mirror';
+  isFacebookConfigured,
+  syncFacebookContent,
+  readPostsSnapshot,
+  readPhotosSnapshot,
+} from './sync';
+export { isAllowedFbCdnUrl, sanitizeFacebookLink, validateMediaKey } from './security';
 export { normalizePost, MetaApiError } from './facebook-api';

@@ -58,8 +58,7 @@ async function handleListRequest(
     return unconfiguredListResponse();
   }
 
-  const snapshot =
-    kind === 'posts' ? await readPostsSnapshot(env) : await readPhotosSnapshot(env);
+  const snapshot = kind === 'posts' ? await readPostsSnapshot(env) : await readPhotosSnapshot(env);
 
   const body: FacebookListResponse<unknown> = {
     configured: true,
@@ -73,11 +72,7 @@ async function handleListRequest(
   return json(body);
 }
 
-async function handleMediaRequest(
-  request: Request,
-  env: Env,
-  key: string,
-): Promise<Response> {
+async function handleMediaRequest(request: Request, env: Env, key: string): Promise<Response> {
   if (!isFacebookConfigured(env) || !env.FB_MEDIA) {
     return new Response(null, { status: 404 });
   }
