@@ -158,13 +158,18 @@ export function normalizePhoto(raw: RawPhoto): NormalizedPhoto | null {
   };
 }
 
+export const GRAPH_POST_PAGE_LIMIT = 25;
+export const GRAPH_PHOTO_PAGE_LIMIT = 50;
+export const GRAPH_MAX_PAGES = 5;
+
 export async function fetchNormalizedPosts(
   pageId: string,
   token: string,
   fetchImpl: typeof fetch = fetch,
+  maxPages = GRAPH_MAX_PAGES,
 ): Promise<NormalizedPost[]> {
-  const path = `/${pageId}/posts?fields=${encodeURIComponent(POST_FIELDS)}&limit=25`;
-  const raw = await graphGetAllPages<RawPost>(path, token, fetchImpl);
+  const path = `/${pageId}/posts?fields=${encodeURIComponent(POST_FIELDS)}&limit=${GRAPH_POST_PAGE_LIMIT}`;
+  const raw = await graphGetAllPages<RawPost>(path, token, fetchImpl, maxPages);
   return raw.map(normalizePost).filter((p): p is NormalizedPost => p !== null);
 }
 
@@ -172,8 +177,9 @@ export async function fetchNormalizedPhotos(
   pageId: string,
   token: string,
   fetchImpl: typeof fetch = fetch,
+  maxPages = GRAPH_MAX_PAGES,
 ): Promise<NormalizedPhoto[]> {
-  const path = `/${pageId}/photos?fields=${encodeURIComponent(PHOTO_FIELDS)}&limit=50&type=uploaded`;
-  const raw = await graphGetAllPages<RawPhoto>(path, token, fetchImpl);
+  const path = `/${pageId}/photos?fields=${encodeURIComponent(PHOTO_FIELDS)}&limit=${GRAPH_PHOTO_PAGE_LIMIT}&type=uploaded`;
+  const raw = await graphGetAllPages<RawPhoto>(path, token, fetchImpl, maxPages);
   return raw.map(normalizePhoto).filter((p): p is NormalizedPhoto => p !== null);
 }

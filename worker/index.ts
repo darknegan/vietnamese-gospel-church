@@ -19,5 +19,16 @@ export {
   sanitizeFacebookLink,
   validateMediaKey,
 } from './security';
-export { fetchAllowedImage, mirrorImageToR2, hashUrl } from './mirror';
+export {
+  fetchAllowedImage,
+  hashUrl,
+  mediaKeyForEntity,
+  mirrorImageForEntity,
+  mirrorImageToR2,
+} from './mirror';
+export {
+  ExternalRequestBudget,
+  SYNC_EXTERNAL_SUBREQUEST_BUDGET,
+  WORKERS_FREE_EXTERNAL_SUBREQUEST_LIMIT,
+} from './budget';
 export { normalizePost, MetaApiError } from './facebook-api';

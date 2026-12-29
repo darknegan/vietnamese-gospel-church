@@ -8,6 +8,7 @@ export interface Env {
 
 export const KV_POSTS_KEY = 'facebook:posts';
 export const KV_PHOTOS_KEY = 'facebook:photos';
+export const KV_MIRROR_STATS_KEY = 'facebook:mirror-stats';
 
 export const GRAPH_API_VERSION = 'v27.0';
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
